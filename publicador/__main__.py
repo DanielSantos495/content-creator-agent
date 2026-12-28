@@ -38,10 +38,10 @@ def main(argv=None):
         if args.verificar:
             print("Token e imagen correctos. No se publicó nada.")
             return 0
-        contenedor = ig.crear_contenedor(cuenta["user_id"], args.imagen, args.caption, args.alt)
+        contenedor = ig.crear_contenedor(cuenta["id"], args.imagen, args.caption, args.alt)
         print(f"Contenedor {contenedor} creado; esperando a Instagram...")
         ig.esperar_contenedor(contenedor)
-        media_id = ig.publicar_contenedor(cuenta["user_id"], contenedor)
+        media_id = ig.publicar_contenedor(cuenta["id"], contenedor)
         print(f"Publicado. ID: {media_id}")
     except InstagramError as e:
         print(f"Error: {e}", file=sys.stderr)

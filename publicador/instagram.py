@@ -1,4 +1,4 @@
-"""Cliente mínimo de la API de Instagram (Instagram Login) para publicar una imagen.
+"""Cliente mínimo de la API de Instagram (Unified login) para publicar una imagen.
 
 Publicar son tres pasos: crear un contenedor con la URL de la imagen, esperar a que
 Instagram termine de procesarlo y publicarlo.
@@ -8,8 +8,8 @@ import time
 
 import requests
 
-HOST = "https://graph.instagram.com"
-VERSION_POR_DEFECTO = "v25.0"
+HOST = "https://graph.facebook.com"
+VERSION_POR_DEFECTO = "v26.0"
 MAX_CAPTION = 2200
 MAX_ALT_TEXT = 1000
 MAX_BYTES_IMAGEN = 8 * 1024 * 1024
@@ -84,10 +84,12 @@ class Instagram:
         return cuerpo
 
     def cuenta(self):
-        """Devuelve user_id y username de la cuenta dueña del token."""
-        datos = self._llamar("GET", "me", fields="user_id,username")
-        # Meta documenta la respuesta envuelta en una lista "data"; se aceptan ambas formas.
-        return datos["data"][0] if "data" in datos else datos
+        """Devuelve id y username de la única cuenta de Instagram asignada al token."""
+        cuentas = self._llamar("GET", "me/assigned_instagram_accounts", fields="id,username").get("data", [])
+        if len(cuentas) != 1:
+            nombres = ", ".join("@" + c["username"] for c in cuentas) or "ninguna"
+            raise InstagramError(f"El token debe tener exactamente una cuenta de Instagram; tiene: {nombres}.")
+        return cuentas[0]
 
     def crear_contenedor(self, user_id, image_url, caption, alt_text=None):
         return self._llamar(

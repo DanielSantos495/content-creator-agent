@@ -17,18 +17,19 @@ TOKEN = "token-secreto"
 @pytest.fixture
 def servidor(monkeypatch):
     estado = {"llamadas": [], "codigos": ["IN_PROGRESS", "FINISHED"], "fallo": None}
+    estado["cuentas"] = [{"id": "17", "username": "prueba"}]
 
     class Falso(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
 
         def _atender(self, metodo, campos):
-            ruta = urlparse(self.path).path.removeprefix("/v25.0/")
+            ruta = urlparse(self.path).path.removeprefix("/v26.0/")
             estado["llamadas"].append((metodo, ruta, campos))
             if ruta == estado["fallo"]:
                 return self._json(400, {"error": {"message": "Falló", "code": 100, "error_subcode": 7}})
-            if ruta == "me":
-                return self._json(200, {"data": [{"user_id": "17", "username": "prueba"}]})
+            if ruta == "me/assigned_instagram_accounts":
+                return self._json(200, {"data": estado["cuentas"]})
             if ruta == "17/media":
                 return self._json(200, {"id": "c1"})
             if ruta == "c1":
@@ -72,7 +73,7 @@ def rutas(estado):
 
 def test_publica(servidor, capsys):
     assert cli.main(ARGS + ["--alt", "una imagen"]) == 0
-    assert rutas(servidor) == ["me", "17/media", "c1", "c1", "17/media_publish", "m1"]
+    assert rutas(servidor) == ["me/assigned_instagram_accounts", "17/media", "c1", "c1", "17/media_publish", "m1"]
     assert servidor["llamadas"][1][2] == {
         "image_url": "https://ejemplo.com/a.jpg",
         "caption": "Hola ñ #uno",
@@ -85,7 +86,7 @@ def test_publica(servidor, capsys):
 
 def test_verificar_no_publica(servidor):
     assert cli.main(ARGS + ["--verificar"]) == 0
-    assert rutas(servidor) == ["me"]
+    assert rutas(servidor) == ["me/assigned_instagram_accounts"]
 
 
 @pytest.mark.parametrize("codigos", [["ERROR"], ["EXPIRED"], ["IN_PROGRESS"] * 3])
@@ -113,6 +114,13 @@ def test_error_de_conexion_no_muestra_el_token(monkeypatch):
     with pytest.raises(InstagramError) as e:
         Instagram(TOKEN).cuenta()
     assert TOKEN not in str(e.value)
+
+
+@pytest.mark.parametrize("cuentas", [[], [{"id": "1", "username": "a"}, {"id": "2", "username": "b"}]])
+def test_exige_una_sola_cuenta(servidor, cuentas):
+    servidor["cuentas"] = cuentas
+    assert cli.main(ARGS) == 1
+    assert rutas(servidor) == ["me/assigned_instagram_accounts"]
 
 
 def test_sin_token(servidor, monkeypatch):
