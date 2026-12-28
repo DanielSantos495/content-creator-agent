@@ -1,4 +1,4 @@
-"""Convierte un tema en el guion de un carrusel, con una sola llamada a Claude."""
+"""Convierte un tema (o un brief del Estratega) en el guion de un post, con una llamada a Claude."""
 
 from pathlib import Path
 
@@ -14,7 +14,7 @@ EJEMPLOS = Path(__file__).parent / "ejemplos"
 
 INSTRUCCIONES = """\
 Eres el creador de contenido de una cuenta de Instagram. A partir de un tema escribes el guion \
-de un carrusel que la audiencia quiera guardar o compartir.
+de un post que la audiencia quiera guardar o compartir: un carrusel o un post de una sola imagen.
 
 <nicho>
 {nicho}</nicho>
@@ -25,6 +25,10 @@ Cómo escribir:
 - El cierre retoma el tema e invita a guardar, compartir o comentar, siguiendo el CTA del nicho.
 - Español neutro de Latinoamérica, de tú, cercano y sin diminutivos en exceso. Sin emojis en los slides.
 - El caption agrega algo que no está en los slides.
+- Formato carrusel salvo que el pedido diga post_unico. Un post_unico tiene un solo slide de tipo "unico": \
+un título que funciona como gancho y un texto que entrega la idea completa.
+- Si el pedido trae un brief, respeta su tema, formato, gancho y ángulo. Si trae correcciones de un editor, \
+aplícalas todas.
 
 Reglas:
 - Respeta la lista "prohibido" del nicho. "objetivo_futuro" es contexto interno: no lo menciones.
@@ -54,11 +58,31 @@ def construir_sistema(nicho):
     )
 
 
-def crear_guion(tema, nicho, cliente=None):
-    """Devuelve un Guion válido. Si el primero no cumple los límites, pide uno corregido."""
+def pedido_desde_brief(brief, correcciones=(), guion_anterior=None):
+    """Arma el mensaje para el Creador a partir de un brief del Estratega y, si hay, la revisión fallida."""
+    partes = [
+        f"Tema: {brief['tema']}",
+        f"Formato: {brief['formato']}",
+        f"Pilar: {brief.get('pilar', '')}",
+        f"Gancho sugerido: {brief.get('gancho', '')}",
+        f"Ángulo: {brief.get('angulo', '')}",
+    ]
+    if correcciones:
+        if guion_anterior is not None:
+            partes.append(f"\n<guion_anterior>\n{guion_anterior.model_dump_json(indent=1)}\n</guion_anterior>")
+        partes.append("\nUn editor rechazó la versión anterior. Corrige todo esto:\n" + "\n".join(f"- {c}" for c in correcciones))
+    return "\n".join(partes)
+
+
+def crear_guion(tema, nicho, cliente=None, registro=None):
+    """Devuelve un Guion válido. Si el primero no cumple los límites, pide uno corregido.
+
+    tema puede ser un tema suelto o un pedido completo armado con pedido_desde_brief.
+    registro(respuesta) se llama tras cada respuesta, para contar tokens.
+    """
     cliente = cliente or anthropic.Anthropic()
     sistema = construir_sistema(nicho)
-    pedido = f"Tema: {tema}"
+    pedido = tema if tema.startswith("Tema:") else f"Tema: {tema}"
     fallo = ""
     for _ in range(INTENTOS):
         try:
@@ -77,8 +101,10 @@ def crear_guion(tema, nicho, cliente=None):
             errores = "\n".join(f"- {'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors())
             fallo = f"\n\nUn intento anterior no cumplió estos límites. Respétalos:\n{errores}"
             continue
+        if registro:
+            registro(respuesta)
         if respuesta.stop_reason == "refusal":
-            raise CreadorError(f"El modelo rechazó el tema: {tema}")
+            raise CreadorError(f"El modelo rechazó el tema: {tema.splitlines()[0]}")
         if respuesta.stop_reason == "end_turn" and respuesta.parsed_output:
             return respuesta.parsed_output
-    raise CreadorError(f"No se obtuvo un guion válido en {INTENTOS} intentos para: {tema}{fallo}")
+    raise CreadorError(f"No se obtuvo un guion válido en {INTENTOS} intentos para: {tema.splitlines()[0]}{fallo}")

@@ -1,0 +1,25 @@
+{
+  "esperado": "aprobar",
+  "motivo": "Ejemplo de referencia",
+  "guion": {
+    "formato": "post_unico",
+    "animal": "perro",
+    "slides": [
+      {
+        "tipo": "unico",
+        "titulo": "Si bosteza sin sueño, algo le incomoda",
+        "texto": "Muchos perros bostezan para calmarse ante algo que los pone tensos. Mira qué pasa justo antes y dale espacio."
+      }
+    ],
+    "caption": "No todos los bostezos son de cansancio.\n\nEn perros, bostezar también es una señal de calma: suele aparecer en el veterinario, cuando lo abrazan o cuando hay gritos en casa. Si lo ves junto a orejas hacia atrás o lamerse el hocico, baja la intensidad.\n\n¿Has notado cuándo bosteza el tuyo? Cuéntame abajo.",
+    "hashtags": [
+      "#perros",
+      "#lenguajecanino",
+      "#perroscolombia"
+    ],
+    "texto_alternativo": "Ilustración de un perro con el texto: si bosteza sin sueño, algo le incomoda. Muchos perros bostezan para calmarse ante algo que los pone tensos.",
+    "datos_por_verificar": [
+      "Los perros bostezan como señal de calma ante situaciones de tensión"
+    ]
+  }
+}

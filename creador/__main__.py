@@ -1,10 +1,7 @@
 """Uso: python -m creador "tema" | --temas archivo.txt | --render guion.json"""
 
 import argparse
-import json
 import re
-import shutil
-import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -15,30 +12,14 @@ from pydantic import ValidationError
 
 from creador.guion import CreadorError, cargar_nicho, crear_guion
 from creador.modelos import Guion
+from creador.render import renderizar
 
 RAIZ = Path(__file__).resolve().parent.parent
-VISUAL = RAIZ / "visual"
 
 
 def slug(texto):
     plano = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", plano).strip("-")[:60] or "carrusel"
-
-
-def renderizar(guion, nicho, carpeta):
-    """Llama a la plantilla React (visual/) y deja slide-1.jpg, slide-2.jpg... en la carpeta."""
-    npm = shutil.which("npm")
-    if not npm or not (VISUAL / "node_modules").exists():
-        raise CreadorError("Falta instalar la parte visual: cd visual && npm install")
-    for viejo in carpeta.glob("slide-*.jpg"):
-        viejo.unlink()
-    entrada = json.dumps({"guion": guion.model_dump(), "estilo": nicho["estilo_visual"]}, ensure_ascii=False)
-    r = subprocess.run(
-        [npm, "run", "--silent", "render", "--", str(carpeta.resolve())],
-        cwd=VISUAL, input=entrada, text=True, encoding="utf-8", capture_output=True,
-    )
-    if r.returncode:
-        raise CreadorError(f"Falló el render:\n{r.stderr.strip()}")
 
 
 def main(argv=None):

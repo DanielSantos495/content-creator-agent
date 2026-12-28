@@ -3,7 +3,8 @@
 Agente que crea y publica contenido en Instagram.
 
 - **Fase 0, `publicador/`:** publica una imagen por la API oficial (secciones 1 a 3).
-- **Fase 1, `creador/` y `visual/`:** convierte un tema en un carrusel listo para revisar (sección 4).
+- **Fase 1, `creador/` y `visual/`:** convierte un tema en un carrusel o una imagen suelta, listo para revisar (sección 4).
+- **Fases 2 y 3, `agente/`:** Investigador, Estratega, Revisor, cola de aprobación y publicación diaria (secciones 5 y 6).
 
 ## 1. Preparar la cuenta y el token (una sola vez)
 
@@ -64,6 +65,61 @@ Para ajustar el resultado:
 - **Nicho:** `nichos/peludos-es.yaml` (audiencia, pilares, prohibiciones, colores, CTA).
 - **Tono y calidad:** `creador/ejemplos/`, los guiones que el modelo toma como referencia.
 - **Diseño:** `visual/plantilla.tsx`.
+
+## 5. Pipeline diario (Fases 2 y 3)
+
+Cada día el agente investiga, elige el tema, escribe, revisa y deja el post en una cola. **Nada se publica sin tu aprobación.**
+
+1. **Investigador:** busca en la web y en Reddit (por búsqueda web, porque Reddit ya no da acceso nuevo a su API) y en los feeds RSS de `fuentes.rss` del nicho. Guarda de 20 a 30 señales, cada una con su URL.
+2. **Estratega:** elige el tema y el formato (carrusel o imagen suelta), sin repetir lo reciente y teniendo en cuenta los motivos con que rechazaste posts antes.
+3. **Creador:** escribe el guion.
+4. **Revisor:** lo califica de 1 a 5 en veracidad, tono, gancho, legibilidad y riesgos, y verifica los datos en la web. Si algo queda por debajo de 4 o un dato es dudoso, el Creador lo reescribe con esas correcciones (hasta 2 veces). Si sigue mal, se descarta y se prepara otro.
+5. **Cola:** el post aprobado por el Revisor queda en `salida/post-<id>/` esperando tu decisión.
+
+```bash
+python -m agente diario                  # prepara los posts del día (según "frecuencia" del nicho)
+python -m agente cola                    # lo que espera tu aprobación
+python -m agente ver 4                   # guion, caption y notas del Revisor
+python -m agente aprobar 4               # sale en la próxima publicación
+python -m agente aprobar 4 --para "2026-12-30 18:00"
+python -m agente rechazar 4 --motivo "muy técnico"   # el Estratega lo tendrá en cuenta
+python -m agente rehacer 4               # después de editar salida/post-4/guion.json
+python -m agente publicar                # publica lo aprobado cuya hora llegó
+python -m agente estado                  # pausa, tokens del día y % publicado sin editar
+```
+
+Si editas el `guion.json`, corre `rehacer` antes de aprobar: así se regeneran las imágenes y el post cuenta como editado en la métrica de la Fase 3 (meta: más del 70% publicado sin cambios).
+
+**Interruptor de emergencia:** `python -m agente pausa` detiene toda publicación al instante, también la que ya está en curso entre un post y otro. `python -m agente reanudar` la vuelve a activar.
+
+**Límites:** `PRESUPUESTO_TOKENS_DIA` frena las llamadas a Claude al llegar al tope y `MAX_POSTS_DIA` limita lo que se publica en un día. Si una publicación se corta a mitad, el post queda en `revisar_manual` y no se reintenta solo: mira el perfil antes de volver a aprobarlo.
+
+### Imágenes públicas (Cloudflare R2)
+
+Instagram descarga las imágenes desde una URL pública. Crea un bucket en R2, activa su acceso público (dominio r2.dev o uno propio), crea un token de API con permiso de escritura en ese bucket y llena las variables `R2_*` de tu `.env`. Compruébalo sin publicar nada con `python -m agente probar-r2`.
+
+### Correrlo solo cada día
+
+Con cron, en hora de Colombia (`crontab -e`):
+
+```
+0 6 * * *  cd /ruta/content-creator-agent && .venv/bin/python -m agente diario   >> datos/diario.log 2>&1
+0 18 * * * cd /ruta/content-creator-agent && .venv/bin/python -m agente publicar >> datos/publicar.log 2>&1
+```
+
+Entre las 6:00 y las 18:00 revisas la cola y apruebas.
+
+## 6. Evals
+
+Prueban cada agente con llamadas reales, así que cuestan dinero y piden confirmación:
+
+```bash
+python -m evals revisor --confirmo-costo        # debe rechazar los casos malos de evals/casos/revisor/ y aprobar los buenos
+python -m evals creador --confirmo-costo        # 10 temas; meta: 70% aprobados por el Revisor
+python -m evals investigador --confirmo-costo   # meta: 20 señales con fuente
+```
+
+El detalle queda en `evals/resultados/` para comparar antes y después de cambiar un prompt.
 
 ## Pruebas
 

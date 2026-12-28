@@ -13,6 +13,7 @@ VERSION_POR_DEFECTO = "v26.0"
 MAX_CAPTION = 2200
 MAX_ALT_TEXT = 1000
 MAX_BYTES_IMAGEN = 8 * 1024 * 1024
+MAX_ITEMS_CARRUSEL = 10
 # Meta recomienda consultar el estado una vez por minuto, máximo 5 minutos.
 # Las imágenes suelen estar listas enseguida, por eso la primera espera es corta.
 ESPERAS_SEGUNDOS = (5, 60, 60, 60, 60, 60)
@@ -113,6 +114,28 @@ class Instagram:
             return self._llamar("POST", f"{user_id}/media_publish", creation_id=contenedor_id)["id"]
         except InstagramError as e:
             raise InstagramError(f"{e} Revisa el perfil antes de reintentar: podría haberse publicado.") from None
+
+    def publicar_imagen(self, user_id, image_url, caption, alt_text=None):
+        """Flujo completo de una imagen suelta. Devuelve el ID del post."""
+        contenedor = self.crear_contenedor(user_id, image_url, caption, alt_text)
+        self.esperar_contenedor(contenedor)
+        return self.publicar_contenedor(user_id, contenedor)
+
+    def publicar_carrusel(self, user_id, image_urls, caption):
+        """Crea un contenedor por imagen, los agrupa en un carrusel y lo publica."""
+        if not 2 <= len(image_urls) <= MAX_ITEMS_CARRUSEL:
+            raise InstagramError(f"Un carrusel lleva de 2 a {MAX_ITEMS_CARRUSEL} imágenes; llegaron {len(image_urls)}.")
+        hijos = [
+            self._llamar("POST", f"{user_id}/media", image_url=url, is_carousel_item="true")["id"]
+            for url in image_urls
+        ]
+        for hijo in hijos:
+            self.esperar_contenedor(hijo)
+        carrusel = self._llamar(
+            "POST", f"{user_id}/media", media_type="CAROUSEL", children=",".join(hijos), caption=caption
+        )["id"]
+        self.esperar_contenedor(carrusel)
+        return self.publicar_contenedor(user_id, carrusel)
 
     def permalink(self, media_id):
         return self._llamar("GET", media_id, fields="permalink")["permalink"]

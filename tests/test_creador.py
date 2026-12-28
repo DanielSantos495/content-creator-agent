@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from creador import __main__ as cli
 from creador.guion import EJEMPLOS, CreadorError, cargar_nicho, construir_sistema, crear_guion
 from creador.modelos import Guion
+from creador.render import VISUAL
 
 NICHO = cargar_nicho(cli.RAIZ / "nichos" / "peludos-es.yaml")
 BUENO = json.loads((EJEMPLOS / "cola-perro.json").read_text(encoding="utf-8"))
@@ -83,7 +84,7 @@ def test_rechaza_guiones_que_rompen_la_plantilla(guion):
 def test_el_prompt_lleva_nicho_y_ejemplos():
     sistema = construir_sistema(NICHO)
     assert "dar diagnósticos, dosis o tratamientos veterinarios" in sistema
-    assert sistema.count("<ejemplo>") == 2
+    assert sistema.count("<ejemplo>") == len(list(EJEMPLOS.glob("*.json"))) == 3
 
 
 def test_crea_guion(claude):
@@ -118,7 +119,7 @@ def test_un_tema_fallido_no_detiene_los_demas(claude, tmp_path, monkeypatch):
     assert (tmp_path / "que-dice-la-cola" / "guion.json").exists()
 
 
-@pytest.mark.skipif(not (cli.VISUAL / "node_modules").exists(), reason="falta npm install en visual/")
+@pytest.mark.skipif(not (VISUAL / "node_modules").exists(), reason="falta npm install en visual/")
 def test_renderiza_jpeg_para_instagram(tmp_path):
     (tmp_path / "slide-9.jpg").write_bytes(b"viejo")
     ruta = tmp_path / "guion.json"
@@ -127,3 +128,29 @@ def test_renderiza_jpeg_para_instagram(tmp_path):
     slides = sorted(p.name for p in tmp_path.glob("slide-*.jpg"))
     assert slides == [f"slide-{i}.jpg" for i in range(1, 7)]
     assert Path(tmp_path / "slide-1.jpg").read_bytes()[:3] == b"\xff\xd8\xff"
+
+
+@pytest.mark.skipif(not (VISUAL / "node_modules").exists(), reason="falta npm install en visual/")
+def test_renderiza_post_unico(tmp_path):
+    ruta = tmp_path / "guion.json"
+    ruta.write_text((EJEMPLOS / "perro-bostezo.json").read_text(encoding="utf-8"), encoding="utf-8")
+    assert cli.main(["--render", str(ruta)]) == 0
+    assert [p.name for p in tmp_path.glob("slide-*.jpg")] == ["slide-1.jpg"]
+
+
+def test_post_unico_exige_un_solo_slide():
+    datos = json.loads((EJEMPLOS / "perro-bostezo.json").read_text(encoding="utf-8"))
+    Guion.model_validate(datos)
+    with pytest.raises(ValidationError):
+        Guion.model_validate({**datos, "slides": datos["slides"] * 2})
+    with pytest.raises(ValidationError):
+        Guion.model_validate({**datos, "formato": "carrusel"})
+
+
+def test_pedido_desde_brief_incluye_correcciones():
+    brief = {"tema": "Bostezos", "formato": "post_unico", "pilar": "p", "gancho": "g", "angulo": "a"}
+    from creador.guion import pedido_desde_brief
+
+    assert pedido_desde_brief(brief).startswith("Tema: Bostezos\nFormato: post_unico")
+    con = pedido_desde_brief(brief, ["Quita X"], Guion.model_validate_json((EJEMPLOS / "perro-bostezo.json").read_text()))
+    assert "- Quita X" in con and "<guion_anterior>" in con

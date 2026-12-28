@@ -1,4 +1,5 @@
 {
+  "formato": "carrusel",
   "animal": "gato",
   "slides": [
     {"tipo": "portada", "titulo": "4 juegos para un gato aburrido", "texto": "Con cosas que ya tienes en casa"},
