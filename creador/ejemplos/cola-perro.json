@@ -1,4 +1,5 @@
 {
+  "formato": "carrusel",
   "animal": "perro",
   "slides": [
     {"tipo": "portada", "titulo": "Mover la cola no siempre es alegría", "texto": "Mira esto antes de acercarte a un perro"},

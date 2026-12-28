@@ -4,7 +4,7 @@ export const ALTO = 1350;
 const MARGEN = 96;
 
 export type Animal = "perro" | "gato" | "ambos";
-export type Slide = { tipo: "portada" | "contenido" | "cierre"; titulo: string; texto: string };
+export type Slide = { tipo: "portada" | "contenido" | "cierre" | "unico"; titulo: string; texto: string };
 export type Estilo = { paleta: [string, string, string] };
 export type Entrada = { guion: { animal: Animal; slides: Slide[] }; estilo: Estilo };
 
@@ -98,6 +98,7 @@ export function SlideVista({ slide, indice, total, animal, estilo }: {
   // En los slides de contenido acompaña una sola mascota; si el tema es de ambos, se turnan.
   const Acompanante = animal === "gato" || (animal === "ambos" && indice % 2 === 0) ? Gato : Perro;
   const esContenido = slide.tipo === "contenido";
+  const esUnico = slide.tipo === "unico";
   const fondo = slide.tipo === "portada" ? acento : slide.tipo === "cierre" ? oscuro : crema;
   const tinta = slide.tipo === "cierre" ? crema : oscuro;
 
@@ -118,15 +119,30 @@ export function SlideVista({ slide, indice, total, animal, estilo }: {
         </div>
       )}
       {slide.tipo === "cierre" && <Huella color={acento} ancho={280} />}
+      {esUnico && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          {animal === "ambos" ? (
+            <div style={{ display: "flex", gap: 24 }}>
+              <Perro ancho={300} pelo={acento} detalle={oscuro} claro="#FFFFFF" />
+              <Gato ancho={300} pelo={acento} detalle={oscuro} claro="#FFFFFF" />
+            </div>
+          ) : (
+            <Acompanante ancho={400} pelo={acento} detalle={oscuro} claro="#FFFFFF" />
+          )}
+          <Huella color={acento} ancho={120} />
+        </div>
+      )}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-        <div style={{ display: "flex", fontSize: tamano(slide.titulo, esContenido ? 100 : 118), fontWeight: 800, lineHeight: 1.05, letterSpacing: -3 }}>
+        <div style={{ display: "flex", fontSize: tamano(slide.titulo, esContenido || esUnico ? 100 : 118), fontWeight: 800, lineHeight: 1.05, letterSpacing: -3 }}>
           {slide.titulo}
         </div>
         {slide.texto && <div style={{ display: "flex", fontSize: 54, lineHeight: 1.4 }}>{slide.texto}</div>}
-        <div style={{ display: "flex", marginTop: 28 }}>
-          <Progreso indice={indice} total={total} color={slide.tipo === "portada" ? oscuro : acento} />
-        </div>
+        {!esUnico && (
+          <div style={{ display: "flex", marginTop: 28 }}>
+            <Progreso indice={indice} total={total} color={slide.tipo === "portada" ? oscuro : acento} />
+          </div>
+        )}
       </div>
     </div>
   );

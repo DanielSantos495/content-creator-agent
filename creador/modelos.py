@@ -1,4 +1,4 @@
-"""Forma exacta del guion de un carrusel. Es el contrato entre el LLM y la plantilla."""
+"""Forma exacta del guion de un post. Es el contrato entre el LLM y la plantilla."""
 
 from typing import Annotated, Literal
 
@@ -6,11 +6,11 @@ from pydantic import BaseModel, Field, model_validator
 
 
 # Largo máximo (título, texto) que cabe en cada tipo de slide de la plantilla.
-LIMITES = {"portada": (50, 60), "contenido": (60, 170), "cierre": (50, 120)}
+LIMITES = {"portada": (50, 60), "contenido": (60, 170), "cierre": (50, 120), "unico": (60, 170)}
 
 
 class Slide(BaseModel):
-    tipo: Literal["portada", "contenido", "cierre"]
+    tipo: Literal["portada", "contenido", "cierre", "unico"]
     titulo: str = Field(min_length=1, max_length=60, description="Frase corta. En portada y cierre, máximo 50 caracteres")
     texto: str = Field(
         max_length=170, description="Una o dos frases. Máximo 60 caracteres en la portada, donde puede ir vacío, y 120 en el cierre"
@@ -25,8 +25,11 @@ class Slide(BaseModel):
 
 
 class Guion(BaseModel):
+    formato: Literal["carrusel", "post_unico"] = Field(
+        default="carrusel", description="carrusel: de 5 a 8 slides. post_unico: un solo slide de tipo unico"
+    )
     animal: Literal["perro", "gato", "ambos"] = Field(description="Define la ilustración de la portada")
-    slides: list[Slide] = Field(min_length=5, max_length=8)
+    slides: list[Slide] = Field(min_length=1, max_length=8)
     caption: str = Field(min_length=1, max_length=1500, description="Texto del post, sin hashtags")
     hashtags: list[Annotated[str, Field(pattern=r"^#\w+$")]] = Field(min_length=3, max_length=5)
     texto_alternativo: str = Field(max_length=1000, description="Describe el carrusel para lectores de pantalla")
@@ -37,6 +40,12 @@ class Guion(BaseModel):
     @model_validator(mode="after")
     def _orden_de_slides(self):
         tipos = [s.tipo for s in self.slides]
+        if self.formato == "post_unico":
+            if tipos != ["unico"] or not self.slides[0].texto:
+                raise ValueError("un post_unico lleva exactamente un slide de tipo unico, con título y texto")
+            return self
+        if not 5 <= len(tipos) <= 8:
+            raise ValueError("un carrusel lleva de 5 a 8 slides")
         esperado = ["portada"] + ["contenido"] * (len(tipos) - 2) + ["cierre"]
         if tipos != esperado:
             raise ValueError("los slides deben ser: una portada, los de contenido y un cierre, en ese orden")
