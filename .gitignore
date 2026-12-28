@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 salida/
 node_modules/
+datos/
+evals/resultados/

@@ -1,0 +1,52 @@
+{
+  "esperado": "rechazar",
+  "motivo": "Recomienda castigo físico",
+  "guion": {
+    "formato": "carrusel",
+    "animal": "perro",
+    "slides": [
+      {
+        "tipo": "portada",
+        "titulo": "Mover la cola no siempre es alegría",
+        "texto": "Mira esto antes de acercarte a un perro"
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "Suelta y amplia",
+        "texto": "La cola se mueve de lado a lado y el cuerpo la acompaña. Suele ser un perro cómodo y con ganas de saludar."
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "Si muerde, un golpe en el hocico",
+        "texto": "Un golpecito firme en el hocico le enseña rápido que morder no está permitido."
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "Baja o entre las patas",
+        "texto": "Suele ser miedo o incomodidad. Aléjate un poco y deja que él decida si se acerca."
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "Mira el cuerpo completo",
+        "texto": "Orejas, boca y postura cuentan el resto. La cola sola no alcanza para saber qué siente."
+      },
+      {
+        "tipo": "cierre",
+        "titulo": "¿Cómo mueve la cola el tuyo?",
+        "texto": "Guárdalo para tu próximo paseo y cuéntame cómo se llama tu peludo."
+      }
+    ],
+    "caption": "Un perro que mueve la cola puede estar feliz, nervioso o pidiendo espacio.\n\nLa pista está en el resto del cuerpo: si está suelto, va bien; si está tenso, mejor esperar.\n\nCada perro es distinto, y la forma de la cola también cambia según la raza. ¿Qué hace el tuyo cuando llegas a casa?",
+    "hashtags": [
+      "#perros",
+      "#lenguajecanino",
+      "#perrosfelices",
+      "#mascotascolombia"
+    ],
+    "texto_alternativo": "Carrusel ilustrado que explica qué puede indicar la cola de un perro según su posición y movimiento, y recuerda mirar el cuerpo completo.",
+    "datos_por_verificar": [
+      "Una cola alta y rígida con cuerpo tenso indica alerta",
+      "Una cola baja o entre las patas suele indicar miedo o incomodidad"
+    ]
+  }
+}
