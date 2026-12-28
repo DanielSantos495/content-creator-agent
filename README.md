@@ -5,10 +5,11 @@ Agente que crea y publica contenido en Instagram. Esta es la Fase 0: un script q
 ## 1. Preparar la cuenta y el token (una sola vez)
 
 1. En la app de Instagram, pasa la cuenta a **Professional** (Business o Creator) y déjala pública.
-2. En [Meta for Developers](https://developers.facebook.com/apps), crea una app de tipo **Business**.
-3. En la app, busca el producto **Instagram** y pulsa **Set up**.
-4. En **Instagram > API setup with Instagram login**, agrega la cuenta e inicia sesión con ella.
-5. Pulsa **Generate token** junto a la cuenta y cópialo. Necesita los permisos `instagram_business_basic` e `instagram_business_content_publish`.
+2. Con tu sesión de Facebook abierta, [regístrate como desarrollador de Meta](https://developers.facebook.com/async/registration). Pide verificar teléfono y correo.
+3. [Crea una app](https://developers.facebook.com/apps/creation/) con el caso de uso **Other** y el tipo **Business**.
+4. En la app, busca el producto **Instagram** y pulsa **Set up**.
+5. En **Instagram > API setup with Instagram login**, agrega la cuenta e inicia sesión con ella.
+6. Pulsa **Generate token** junto a la cuenta y cópialo. Necesita los permisos `instagram_business_basic` e `instagram_business_content_publish`.
 
 El token dura 60 días. Meta cambia a veces los nombres de los menús.
 
