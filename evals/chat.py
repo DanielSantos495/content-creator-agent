@@ -79,7 +79,7 @@ def exportar(args):
                 mensaje=f"Tema: {tema}", esquema=esquema, herramientas="",
             )
             (carpeta / f"{nombre}.md").write_text(texto, encoding="utf-8")
-    print(carpeta.relative_to(RAIZ))
+    print(carpeta.relative_to(RAIZ) if carpeta.is_relative_to(RAIZ) else carpeta)
     return 0
 
 
