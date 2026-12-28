@@ -1,0 +1,116 @@
+"""Cliente mínimo de la API de Instagram (Instagram Login) para publicar una imagen.
+
+Publicar son tres pasos: crear un contenedor con la URL de la imagen, esperar a que
+Instagram termine de procesarlo y publicarlo.
+"""
+
+import time
+
+import requests
+
+HOST = "https://graph.instagram.com"
+VERSION_POR_DEFECTO = "v25.0"
+MAX_CAPTION = 2200
+MAX_ALT_TEXT = 1000
+MAX_BYTES_IMAGEN = 8 * 1024 * 1024
+# Meta recomienda consultar el estado una vez por minuto, máximo 5 minutos.
+# Las imágenes suelen estar listas enseguida, por eso la primera espera es corta.
+ESPERAS_SEGUNDOS = (5, 60, 60, 60, 60, 60)
+
+
+class InstagramError(Exception):
+    pass
+
+
+def validar_textos(caption, alt_text=None):
+    if len(caption) > MAX_CAPTION:
+        raise InstagramError(f"El caption tiene {len(caption)} caracteres; el máximo es {MAX_CAPTION}.")
+    if alt_text and len(alt_text) > MAX_ALT_TEXT:
+        raise InstagramError(f"El texto alternativo tiene {len(alt_text)} caracteres; el máximo es {MAX_ALT_TEXT}.")
+
+
+def validar_imagen(url):
+    """Comprueba que la imagen sea pública, JPEG y de máximo 8 MB."""
+    if not url.startswith("https://"):
+        raise InstagramError("La imagen debe estar en una URL pública https://.")
+    try:
+        with requests.get(url, stream=True, timeout=30) as r:
+            estado = r.status_code
+            tipo = r.headers.get("Content-Type", "").split(";")[0].strip().lower()
+            inicio = b""
+            total = 0
+            if estado == 200:
+                for bloque in r.iter_content(64 * 1024):
+                    inicio = inicio or bloque[:3]
+                    total += len(bloque)
+                    if total > MAX_BYTES_IMAGEN:
+                        break
+    except requests.RequestException as e:
+        raise InstagramError(f"No se pudo descargar la imagen ({type(e).__name__}).") from None
+    if estado != 200:
+        raise InstagramError(f"La URL de la imagen respondió HTTP {estado}; debe ser pública.")
+    if inicio != b"\xff\xd8\xff":
+        raise InstagramError(f"Instagram solo acepta JPEG; la URL devolvió {tipo or 'un tipo desconocido'}.")
+    if total > MAX_BYTES_IMAGEN:
+        raise InstagramError("La imagen pesa más de 8 MB.")
+
+
+class Instagram:
+    def __init__(self, token, version=VERSION_POR_DEFECTO, dormir=time.sleep):
+        self._token = token
+        self._base = f"{HOST}/{version}"
+        self._dormir = dormir
+
+    def _llamar(self, metodo, ruta, **campos):
+        campos = {k: v for k, v in campos.items() if v is not None}
+        campos["access_token"] = self._token
+        envio = {"params": campos} if metodo == "GET" else {"data": campos}
+        try:
+            r = requests.request(metodo, f"{self._base}/{ruta}", timeout=60, **envio)
+        except requests.RequestException as e:
+            # El mensaje original puede incluir la URL con el token: no se propaga.
+            raise InstagramError(f"Falló la conexión con Instagram en {ruta} ({type(e).__name__}).") from None
+        try:
+            cuerpo = r.json()
+        except ValueError:
+            raise InstagramError(f"Instagram respondió HTTP {r.status_code} sin JSON en {ruta}.") from None
+        if not r.ok or "error" in cuerpo:
+            error = cuerpo.get("error", {})
+            mensaje = error.get("error_user_msg") or error.get("message") or "error desconocido"
+            raise InstagramError(
+                f"Instagram rechazó {ruta}: {mensaje} "
+                f"(HTTP {r.status_code}, código {error.get('code')}, subcódigo {error.get('error_subcode')})"
+            )
+        return cuerpo
+
+    def cuenta(self):
+        """Devuelve user_id y username de la cuenta dueña del token."""
+        datos = self._llamar("GET", "me", fields="user_id,username")
+        # Meta documenta la respuesta envuelta en una lista "data"; se aceptan ambas formas.
+        return datos["data"][0] if "data" in datos else datos
+
+    def crear_contenedor(self, user_id, image_url, caption, alt_text=None):
+        return self._llamar(
+            "POST", f"{user_id}/media", image_url=image_url, caption=caption, alt_text=alt_text
+        )["id"]
+
+    def esperar_contenedor(self, contenedor_id):
+        for espera in ESPERAS_SEGUNDOS:
+            self._dormir(espera)
+            estado = self._llamar("GET", contenedor_id, fields="status_code,status")
+            codigo = estado.get("status_code")
+            if codigo == "FINISHED":
+                return
+            if codigo != "IN_PROGRESS":
+                raise InstagramError(f"El contenedor quedó en {codigo}: {estado.get('status', 'sin detalle')}")
+        raise InstagramError("Instagram no terminó de procesar la imagen en 5 minutos. No se publicó nada.")
+
+    def publicar_contenedor(self, user_id, contenedor_id):
+        """Publica. No se reintenta: si se corta la conexión, el post pudo haber salido."""
+        try:
+            return self._llamar("POST", f"{user_id}/media_publish", creation_id=contenedor_id)["id"]
+        except InstagramError as e:
+            raise InstagramError(f"{e} Revisa el perfil antes de reintentar: podría haberse publicado.") from None
+
+    def permalink(self, media_id):
+        return self._llamar("GET", media_id, fields="permalink")["permalink"]
