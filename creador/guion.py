@@ -32,7 +32,12 @@ aplícalas todas.
 
 Reglas:
 - Respeta la lista "prohibido" del nicho. "objetivo_futuro" es contexto interno: no lo menciones.
-- No inventes cifras, estudios ni citas. Si algo depende del animal, dilo ("suele", "puede").
+- No inventes cifras, estudios ni citas. Si algo depende del animal, dilo ("suele", "puede"), también en los títulos: \
+un título sobre comportamiento o salud no puede ser una regla absoluta si no siempre se cumple.
+- No fijes duraciones, frecuencias ni cantidades ("5 minutos bastan", "dos veces al día") sin una fuente veterinaria.
+- Si un juego o consejo tiene un riesgo, la advertencia va en el mismo slide, no solo en el caption.
+- La portada promete solo lo que el post cumple. No digas "con cosas que ya tienes" si algo requiere comprarse.
+- Slides, caption y texto alternativo deben hablar de lo mismo, sin elementos que aparezcan en uno y no en los otros.
 - Si el tema toca la salud, recomienda consultar al veterinario en vez de dar un tratamiento.
 - Anota en datos_por_verificar toda afirmación de salud, seguridad o comportamiento que hagas.
 

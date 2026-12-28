@@ -1,6 +1,7 @@
 """Evals con llamadas reales a Claude. Cuestan dinero: hay que pasar --confirmo-costo.
 
   python -m evals revisor --confirmo-costo       ¿el Revisor rechaza lo malo y aprueba lo bueno?
+  python -m evals revisor --confirmo-costo --casos bueno-gato-aburrido   solo algunos casos
   python -m evals creador --confirmo-costo       guiones de nichos/<nicho>.temas.txt, calificados por el Revisor
   python -m evals investigador --confirmo-costo  ¿encuentra 20 señales útiles con fuente?
 
@@ -27,6 +28,8 @@ def eval_revisor(claude, nicho, args):
 
     filas = []
     for ruta in sorted((CASOS / "revisor").glob("*.json")):
+        if args.casos and ruta.stem not in args.casos:
+            continue
         caso = json.loads(ruta.read_text(encoding="utf-8"))
         r = revisar(claude, nicho, Guion.model_validate(caso["guion"]))
         obtenido = "aprobar" if r.aprobado else "rechazar"
@@ -77,6 +80,7 @@ def main(argv=None):
     parser.add_argument("--confirmo-costo", action="store_true", help="estas evals llaman a la API y cuestan dinero")
     parser.add_argument("--nicho", type=Path, default=RAIZ / "nichos" / "peludos-es.yaml")
     parser.add_argument("--temas", type=Path, default=RAIZ / "nichos" / "peludos-es.temas.txt")
+    parser.add_argument("--casos", nargs="+", help="solo estos casos del revisor, por nombre (ej. bueno-perro-bostezo)")
     parser.add_argument("--limite", type=int, default=10, help="máximo de temas en la eval del creador")
     args = parser.parse_args(argv)
     if not args.confirmo_costo:
