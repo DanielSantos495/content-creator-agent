@@ -155,6 +155,17 @@ def cmd_publicar(args):
     return 1 if pendientes else 0
 
 
+def cmd_probar_r2(args):
+    """Sube la imagen de prueba y comprueba que la URL sea pública y válida para Instagram. No publica nada."""
+    from agente.almacenamiento import R2
+    from publicador.instagram import validar_imagen
+
+    url = R2().subir(RAIZ / "assets" / "prueba.jpg", "pruebas/prueba.jpg")
+    validar_imagen(url)
+    print(f"R2 funciona. Imagen pública en: {url}")
+    return 0
+
+
 def cmd_pausa(args):
     _base(args).pausar(True)
     print("Publicación en pausa. Nada se publica hasta «reanudar».")
@@ -209,17 +220,20 @@ def main(argv=None):
     p.add_argument("id", type=int)
     p.set_defaults(func=cmd_rehacer)
     sub.add_parser("publicar", help="publica los aprobados cuya hora llegó").set_defaults(func=cmd_publicar)
+    sub.add_parser("probar-r2", help="sube una imagen de prueba a R2 y verifica la URL pública").set_defaults(func=cmd_probar_r2)
     sub.add_parser("pausa", help="interruptor de emergencia: detiene toda publicación").set_defaults(func=cmd_pausa)
     sub.add_parser("reanudar", help="vuelve a permitir publicar").set_defaults(func=cmd_reanudar)
     sub.add_parser("estado", help="resumen de la cola, tokens y pausa").set_defaults(func=cmd_estado)
 
     args = parser.parse_args(argv)
     load_dotenv(RAIZ / ".env")
+    from agente.almacenamiento import AlmacenamientoError
     from agente.pipeline import ColaError
+    from publicador.instagram import InstagramError
 
     try:
         return args.func(args)
-    except ColaError as e:
+    except (ColaError, AlmacenamientoError, InstagramError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
 

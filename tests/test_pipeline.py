@@ -240,3 +240,33 @@ def test_r2_sube_y_devuelve_url_publica(tmp_path):
     assert subidas == [{"Bucket": "b", "Key": "posts/1/slide-1.jpg", "Body": b"\xff\xd8\xff", "ContentType": "image/jpeg"}]
     with pytest.raises(AlmacenamientoError, match="R2_BUCKET"):
         R2(S3(), {**entorno, "R2_BUCKET": ""})
+
+
+def test_probar_r2(monkeypatch, capsys):
+    from agente import __main__ as cli
+    from agente import almacenamiento
+    from publicador import instagram
+
+    class R2Falso:
+        def subir(self, archivo, clave):
+            assert archivo.exists()
+            return f"https://img.ejemplo.com/{clave}"
+
+    monkeypatch.setattr(almacenamiento, "R2", R2Falso)
+    monkeypatch.setattr(instagram, "validar_imagen", lambda url: None)
+    assert cli.main(["--db", ":memory:", "probar-r2"]) == 0
+    assert "https://img.ejemplo.com/pruebas/prueba.jpg" in capsys.readouterr().out
+
+
+def test_r2_error_de_credenciales(tmp_path):
+    from agente.almacenamiento import R2, AlmacenamientoError
+
+    class S3:
+        def put_object(self, **p):
+            raise RuntimeError("InvalidAccessKeyId")
+
+    entorno = {v: "https://x" for v in ("R2_ENDPOINT", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_PUBLIC_URL")}
+    img = tmp_path / "a.jpg"
+    img.write_bytes(b"x")
+    with pytest.raises(AlmacenamientoError, match="InvalidAccessKeyId"):
+        R2(S3(), entorno).subir(img, "k")

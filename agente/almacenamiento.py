@@ -33,6 +33,11 @@ class R2:
 
     def subir(self, archivo, clave):
         """Sube un JPEG y devuelve su URL pública."""
-        with Path(archivo).open("rb") as f:
-            self.cliente.put_object(Bucket=self.bucket, Key=clave, Body=f, ContentType="image/jpeg")
+        try:
+            with Path(archivo).open("rb") as f:
+                self.cliente.put_object(Bucket=self.bucket, Key=clave, Body=f, ContentType="image/jpeg")
+        except OSError:
+            raise
+        except Exception as e:  # errores de botocore: credenciales, bucket o endpoint mal escritos
+            raise AlmacenamientoError(f"No se pudo subir a R2: {e}") from None
         return f"{self.publica}/{clave}"

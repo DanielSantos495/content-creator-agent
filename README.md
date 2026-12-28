@@ -96,7 +96,7 @@ Si editas el `guion.json`, corre `rehacer` antes de aprobar: así se regeneran l
 
 ### Imágenes públicas (Cloudflare R2)
 
-Instagram descarga las imágenes desde una URL pública. Crea un bucket en R2, activa su acceso público (dominio r2.dev o uno propio), crea un token de API con permiso de escritura en ese bucket y llena las variables `R2_*` de tu `.env`.
+Instagram descarga las imágenes desde una URL pública. Crea un bucket en R2, activa su acceso público (dominio r2.dev o uno propio), crea un token de API con permiso de escritura en ese bucket y llena las variables `R2_*` de tu `.env`. Compruébalo sin publicar nada con `python -m agente probar-r2`.
 
 ### Correrlo solo cada día
 
