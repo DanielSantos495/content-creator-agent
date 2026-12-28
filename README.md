@@ -7,11 +7,11 @@ Agente que crea y publica contenido en Instagram. Esta es la Fase 0: un script q
 1. En la app de Instagram, pasa la cuenta a **Professional** (Business o Creator) y déjala pública.
 2. Con tu sesión de Facebook abierta, [regístrate como desarrollador de Meta](https://developers.facebook.com/async/registration). Pide verificar teléfono y correo.
 3. [Crea una app](https://developers.facebook.com/apps/creation/) con el caso de uso **Manage messaging & content on Instagram** y asóciala a un portafolio comercial. Sin portafolio no aparece la opción del paso 4.
-4. En la app, abre **Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login**.
+4. En la app, abre **Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login** y, en la sección 1, pulsa **Crear nueva configuración** con los valores que trae.
 5. En **Generate access tokens**, pulsa **Add account** e invita a tu cuenta como Instagram Tester. Acepta la invitación en instagram.com: **Settings > Website permissions > Apps and websites > Tester Invites**.
 6. Pulsa **Generate token** y cópialo: solo se muestra una vez. Necesita los permisos `instagram_basic` e `instagram_content_publish`.
 
-El panel indica cuándo vence el token. Meta cambia a veces los nombres de los menús.
+Ese token de usuario del sistema no caduca: trátalo como una contraseña. Meta cambia a veces los nombres de los menús.
 
 ## 2. Instalar
 
@@ -31,7 +31,7 @@ Primero revisa el token y la imagen sin publicar:
 ```bash
 python -m publicador --verificar \
   --imagen https://raw.githubusercontent.com/DanielSantos495/content-creator-agent/main/assets/prueba.jpg \
-  --caption "Más ventas sin más tráfico."
+  --caption "Tu peludo también se aburre. ¿A qué juegan en casa?"
 ```
 
 Quita `--verificar` para publicar. El script imprime el enlace del post.
