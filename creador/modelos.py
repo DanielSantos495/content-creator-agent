@@ -1,0 +1,45 @@
+"""Forma exacta del guion de un carrusel. Es el contrato entre el LLM y la plantilla."""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+
+# Largo máximo (título, texto) que cabe en cada tipo de slide de la plantilla.
+LIMITES = {"portada": (50, 60), "contenido": (60, 170), "cierre": (50, 120)}
+
+
+class Slide(BaseModel):
+    tipo: Literal["portada", "contenido", "cierre"]
+    titulo: str = Field(min_length=1, max_length=60, description="Frase corta. En portada y cierre, máximo 50 caracteres")
+    texto: str = Field(
+        max_length=170, description="Una o dos frases. Máximo 60 caracteres en la portada, donde puede ir vacío, y 120 en el cierre"
+    )
+
+    @model_validator(mode="after")
+    def _cabe_en_la_plantilla(self):
+        titulo, texto = LIMITES[self.tipo]
+        if len(self.titulo) > titulo or len(self.texto) > texto:
+            raise ValueError(f"en {self.tipo} el título admite {titulo} caracteres y el texto {texto}")
+        return self
+
+
+class Guion(BaseModel):
+    animal: Literal["perro", "gato", "ambos"] = Field(description="Define la ilustración de la portada")
+    slides: list[Slide] = Field(min_length=5, max_length=8)
+    caption: str = Field(min_length=1, max_length=1500, description="Texto del post, sin hashtags")
+    hashtags: list[Annotated[str, Field(pattern=r"^#\w+$")]] = Field(min_length=3, max_length=5)
+    texto_alternativo: str = Field(max_length=1000, description="Describe el carrusel para lectores de pantalla")
+    datos_por_verificar: list[str] = Field(
+        description="Afirmaciones sobre salud o comportamiento que una persona debe comprobar antes de publicar"
+    )
+
+    @model_validator(mode="after")
+    def _orden_de_slides(self):
+        tipos = [s.tipo for s in self.slides]
+        esperado = ["portada"] + ["contenido"] * (len(tipos) - 2) + ["cierre"]
+        if tipos != esperado:
+            raise ValueError("los slides deben ser: una portada, los de contenido y un cierre, en ese orden")
+        if any(not s.texto for s in self.slides[1:]):
+            raise ValueError("solo la portada puede tener el texto vacío")
+        return self

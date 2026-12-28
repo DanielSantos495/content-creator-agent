@@ -1,0 +1,34 @@
+slug: peludos-es
+idioma: es
+audiencia: personas que viven con perros o gatos en Colombia y LATAM
+promesa: "Entiende y cuida mejor a tu peludo"
+# Hoy la cuenta solo publica contenido. Los pilares se eligieron para que, más adelante,
+# encajen productos impresos en 3D (juguetes de enriquecimiento, placas, organizadores).
+objetivo_futuro: vender productos para mascotas impresos en 3D
+pilares:
+  - cuidado diario y bienestar
+  - comportamiento y lenguaje corporal
+  - juego y enriquecimiento en casa
+  - orden y accesorios del hogar con mascotas
+  - curiosidades de perros y gatos
+prohibido:
+  - dar diagnósticos, dosis o tratamientos veterinarios
+  - decir que un alimento, planta o material es seguro sin fuente veterinaria
+  - recomendar castigos físicos
+  - criticar marcas por nombre
+  - anunciar o insinuar productos a la venta
+fuentes:
+  subreddits: [dogs, cats, DogTraining, CatAdvice]
+  cuentas_referencia: []
+  palabras_clave: [ansiedad por separación, enriquecimiento ambiental, lenguaje corporal]
+  rss: []
+formatos: [carrusel, reel_animado, post_unico]
+estilo_visual:
+  plantilla: peludos-calido
+  paleta: ["#FFF4E6", "#E8743B", "#3B2A20"]
+  tipografia: Inter
+cta:
+  principal: "Guárdalo y cuéntame cómo se llama tu peludo"
+  secundario: "Compártelo con alguien que tenga perro o gato"
+frecuencia: 1 post al día
+metrica_objetivo: guardados_y_compartidos_por_alcance
