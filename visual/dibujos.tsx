@@ -29,7 +29,11 @@ const manchas = (t: Tinta) => linea(t, { strokeWidth: 3, fill: t.tinta, fillStyl
 
 function ojo(t: Tinta, x: number, y: number, r: number, cerrado = false): Figura[] {
   if (cerrado) return [gen.path(`M${x - r} ${y} C${x - r / 2} ${y + r} ${x + r / 2} ${y + r} ${x + r} ${y}`, fino(t))];
-  return [gen.circle(x, y, r * 2, solido(t)), gen.circle(x + r * 0.35, y - r * 0.35, r * 0.7, { ...solido(t, "#FFFFFF"), stroke: "#FFFFFF", roughness: 0.4 })];
+  // Pupila ovalada y un brillo chico arriba a un lado: mirada viva. Un brillo grande al centro parece un ojo hipnotizado.
+  return [
+    gen.ellipse(x, y, r * 2, r * 2.4, { ...solido(t), roughness: 0.6 }),
+    gen.circle(x + r * 0.38, y - r * 0.5, r * 0.62, { fill: "#FFFFFF", fillStyle: "solid", stroke: "none", roughness: 0, seed: t.semilla }),
+  ];
 }
 
 function mejillas(t: Tinta, cx: number, cy: number, sep: number): Figura[] {
