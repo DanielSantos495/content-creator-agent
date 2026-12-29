@@ -179,11 +179,13 @@ export function gato(pose: string, t: Tinta, cola: Cola = "arriba"): Dibujo {
       gen.path("M480 320 C520 300 520 250 480 246 C460 246 452 262 464 272", linea(t, { strokeWidth: 8 })),
       ...cabezaGato(t, 180, 180, 190, false),
     ] };
-    case "estirandose": return { vista: [600, 400], figuras: [
-      gen.path("M150 290 C220 270 360 150 460 160 C530 170 530 250 490 270 C420 300 260 320 180 330 Z", cuerpo(t)), ...rayas(330, 190, 4, 34),
-      gen.line(460, 260, 476, 366, linea(t)), gen.line(500, 250, 516, 362, linea(t)), ...pata(t, 478, 370), ...pata(t, 518, 366),
-      gen.path("M170 320 L300 344", linea(t)), gen.path("M160 338 L280 366", linea(t)),
-      ...colaGato(t, 510, 175, "arriba"), ...cabezaGato(t, 150, 250, 180),
+    // Estirándose: patas delanteras hacia adelante en el suelo, cola arriba. Misma lógica que el perro jugando.
+    case "estirandose": return { vista: [640, 440], figuras: [
+      gen.path("M258 300 C300 240 380 185 460 176 C528 170 546 244 498 272 C440 302 330 378 268 380 C248 380 242 340 258 300 Z", cuerpo(t)),
+      ...rayas(360, 205, 4, 32),
+      gen.line(452, 282, 456, 398, linea(t)), gen.line(494, 266, 502, 394, linea(t)), ...pata(t, 458, 402), ...pata(t, 506, 398),
+      gen.path("M262 362 L118 388", linea(t)), gen.path("M258 380 L108 404", linea(t)), ...pata(t, 112, 390), ...pata(t, 102, 406),
+      ...colaGato(t, 512, 200, cola), ...cabezaGato(t, 150, 262, 180),
     ] };
     case "durmiendo": return { vista: [480, 340], figuras: [
       gen.ellipse(250, 220, 380, 200, cuerpo(t)), ...rayas(260, 150, 4, 34),
