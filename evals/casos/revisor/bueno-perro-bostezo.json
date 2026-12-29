@@ -7,19 +7,21 @@
     "slides": [
       {
         "tipo": "unico",
-        "titulo": "Si bosteza sin sueño, algo le incomoda",
-        "texto": "Muchos perros bostezan para calmarse ante algo que los pone tensos. Mira qué pasa justo antes y dale espacio."
+        "titulo": "Si bosteza sin sueño, puede estar incómodo",
+        "texto": "Muchos perros bostezan cuando algo los pone tensos. Fíjate en el resto del cuerpo y en lo que pasa justo antes."
       }
     ],
-    "caption": "No todos los bostezos son de cansancio.\n\nEn perros, bostezar también es una señal de calma: suele aparecer en el veterinario, cuando lo abrazan o cuando hay gritos en casa. Si lo ves junto a orejas hacia atrás o lamerse el hocico, baja la intensidad.\n\n¿Has notado cuándo bosteza el tuyo? Cuéntame abajo.",
+    "caption": "No todos los bostezos son de cansancio.\n\nBostezar también puede ser una señal de tensión, por ejemplo en el veterinario o cuando lo abrazan. A veces solo se contagia de tu bostezo, así que mira el resto del cuerpo: si además se lame el hocico o tiene el cuerpo tenso, haz una pausa, deja de tocarlo y permite que se aleje si quiere.\n\nGuárdalo para la próxima vez que bostece y cuéntame: ¿cuándo lo hace el tuyo?",
     "hashtags": [
       "#perros",
       "#lenguajecanino",
       "#perroscolombia"
     ],
-    "texto_alternativo": "Ilustración de un perro con el texto: si bosteza sin sueño, algo le incomoda. Muchos perros bostezan para calmarse ante algo que los pone tensos.",
+    "texto_alternativo": "Ilustración de un perro con el texto: si bosteza sin sueño, puede estar incómodo. Muchos perros bostezan cuando algo los pone tensos.",
     "datos_por_verificar": [
-      "Los perros bostezan como señal de calma ante situaciones de tensión"
+      "El bostezo puede ser una señal de estrés en perros",
+      "Lamerse el hocico puede indicar estrés en perros",
+      "Los perros pueden contagiarse del bostezo de una persona"
     ]
   }
 }

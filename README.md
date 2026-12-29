@@ -121,6 +121,8 @@ python -m evals investigador --confirmo-costo   # meta: 20 señales con fuente
 
 El detalle queda en `evals/resultados/` para comparar antes y después de cambiar un prompt.
 
+**Sin gastar API:** `python -m evals.chat exportar revisor` (o `creador`) crea en `evals/chat/` un archivo por caso con el prompt exacto. Se responde en un chat con Claude, la respuesta se guarda como `<caso>.json` y `python -m evals.chat calificar evals/chat/<carpeta>` la califica con las mismas reglas del pipeline. Sirve para iterar prompts; el modelo del chat puede no ser el mismo del pipeline, así que lo pulido se confirma al final con la eval por API.
+
 ## Pruebas
 
 ```bash

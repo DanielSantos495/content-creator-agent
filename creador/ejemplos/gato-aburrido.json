@@ -2,17 +2,48 @@
   "formato": "carrusel",
   "animal": "gato",
   "slides": [
-    {"tipo": "portada", "titulo": "4 juegos para un gato aburrido", "texto": "Con cosas que ya tienes en casa"},
-    {"tipo": "contenido", "titulo": "La caja con huecos", "texto": "Abre huecos en una caja de cartón y mete una pelota adentro. Que la saque con la pata."},
-    {"tipo": "contenido", "titulo": "Croquetas escondidas", "texto": "Reparte parte de su comida en tres rincones. Buscarla lo pone a oler y a moverse."},
-    {"tipo": "contenido", "titulo": "La presa que se escapa", "texto": "Mueve un juguete de vara lejos de él, no hacia su cara. Déjalo atraparlo al final."},
-    {"tipo": "contenido", "titulo": "El mirador", "texto": "Despeja un lugar junto a una ventana cerrada. Ver pájaros y gente también lo entretiene."},
-    {"tipo": "cierre", "titulo": "Empieza con uno hoy", "texto": "Pocos minutos bastan. Guárdalo y cuéntame cuál le gustó a tu peludo."}
+    {
+      "tipo": "portada",
+      "titulo": "4 juegos para un gato aburrido",
+      "texto": "Fáciles de armar en casa"
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "La caja con huecos",
+      "texto": "Abre huecos en una caja sin grapas ni cinta. Mete una pelota que no le quepa en la boca."
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "Croquetas escondidas",
+      "texto": "Reparte parte de su comida en tres rincones. Buscarla lo pone a oler y a moverse."
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "La presa que se escapa",
+      "texto": "Arrastra una vara o una tira de tela lejos de él, no hacia su cara. Juega a su lado y guárdala al terminar."
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "El mirador",
+      "texto": "Despeja un lugar junto a una ventana cerrada. Ver pájaros y gente también lo entretiene."
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "Empieza con uno hoy",
+      "texto": "Juega un rato con él cada día. Guárdalo y cuéntame cuál le gustó a tu peludo."
+    }
   ],
-  "caption": "Un gato que vive en apartamento necesita cazar, aunque sea de mentiras.\n\nEstos cuatro juegos salen de cosas que ya tienes. Prueba uno por día y quédate con el que más le guste.\n\nGuarda la vara y los hilos cuando terminen: si se los traga, son peligrosos.",
-  "hashtags": ["#gatos", "#gatosdeinterior", "#enriquecimientofelino", "#gatoscolombia"],
-  "texto_alternativo": "Carrusel ilustrado con cuatro juegos caseros para gatos: caja con huecos, croquetas escondidas, juguete de vara y un mirador junto a la ventana.",
+  "caption": "A un gato de apartamento le encanta jugar a cazar, aunque sea de mentiras.\n\nEstos cuatro juegos son fáciles de armar en casa. Prueba uno por día y quédate con el que más le guste.\n\nJuega siempre con él a la vista y guarda la vara, la tela y cualquier hilo al terminar: tragarse un hilo es peligroso para un gato y puede ser una emergencia.",
+  "hashtags": [
+    "#gatos",
+    "#gatosdeinterior",
+    "#enriquecimientofelino",
+    "#gatoscolombia"
+  ],
+  "texto_alternativo": "Carrusel ilustrado con cuatro juegos caseros para gatos: caja con huecos, croquetas escondidas, una vara o tira de tela para jugar a cazar y un mirador junto a la ventana.",
   "datos_por_verificar": [
-    "Tragarse hilos o cuerdas es peligroso para los gatos"
+    "Tragarse hilos o cuerdas es peligroso para los gatos",
+    "Esconder parte de la comida es una forma de enriquecimiento para gatos",
+    "El juguete de vara se mueve lejos del gato, no hacia su cara"
   ]
 }

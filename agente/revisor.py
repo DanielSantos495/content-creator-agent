@@ -64,11 +64,19 @@ class Revision(BaseModel):
         return motivos + self.correcciones
 
 
+def sistema(nicho):
+    return INSTRUCCIONES.format(nicho=yaml.safe_dump(nicho, allow_unicode=True, sort_keys=False))
+
+
+def pedido(guion):
+    return f"Revisa este post:\n\n{guion.model_dump_json(indent=1)}"
+
+
 def revisar(claude, nicho, guion):
     respuesta = claude.bucle(
         "revisor",
-        system=INSTRUCCIONES.format(nicho=yaml.safe_dump(nicho, allow_unicode=True, sort_keys=False)),
-        mensajes=[{"role": "user", "content": f"Revisa este post:\n\n{guion.model_dump_json(indent=1)}"}],
+        system=sistema(nicho),
+        mensajes=[{"role": "user", "content": pedido(guion)}],
         herramientas=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 8}],
         max_pasos=MAX_PASOS,
         max_tokens=16000,
