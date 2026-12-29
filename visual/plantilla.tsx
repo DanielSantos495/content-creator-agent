@@ -153,12 +153,16 @@ export function SlideVista({ slide, indice, total, animal, estilo }: {
   if (slide.tipo === "cierre") {
     const izquierda = comp === "invertida" || comp === "nota";
     return (
-      <div style={{ ...base, background: tinta, color: papel, justifyContent: "center", gap: 12 }}>
+      <div style={{ ...base, background: tinta, color: papel, justifyContent: "flex-start", paddingTop: 150, gap: 12 }}>
         <div style={{ display: "flex", fontFamily: "Caveat", fontSize: tamano(slide.titulo, 150), lineHeight: 0.95, transform: giro(indice) }}>{slide.titulo}</div>
         <Trazo dibujo={subrayado(marcador, 600, 5)} ancho={600} />
         <div style={{ display: "flex", marginTop: 28 }}><Texto color={papel} /></div>
-        <div style={{ display: "flex", position: "absolute", bottom: 70, ...(izquierda ? { left: 70 } : { right: 70 }) }}>
-          <Escena animal={animal} pedido={slide.dibujo} indice={indice} alto={300} ancho={420} t={{ ...t, tinta: papel, papel: tinta }} conSuelo={false} />
+        <div style={{ display: "flex", position: "absolute", bottom: 60, ...(izquierda ? { left: 60 } : { right: 60 }) }}>
+          {/* Sobre el fondo oscuro el dibujo va en una calcomanía de papel, con sus colores normales. */}
+          <div style={{ display: "flex", position: "relative", alignItems: "center", justifyContent: "center", width: 330, height: 330, borderRadius: 165, background: papel, transform: `rotate(${izquierda ? -4 : 4}deg)` }}>
+            <div style={{ position: "absolute", top: -14, left: 105, width: 120, height: 38, background: marcador, opacity: 0.8, transform: "rotate(-6deg)" }} />
+            <Escena animal={animal} pedido={slide.dibujo} indice={indice} alto={220} ancho={275} t={t} conSuelo={false} />
+          </div>
         </div>
         <div style={{ display: "flex", position: "absolute", bottom: 90, ...(izquierda ? { right: MARGEN } : { left: MARGEN }) }}>
           <Trazo dibujo={huella({ ...t, acento: marcador })} ancho={90} />
