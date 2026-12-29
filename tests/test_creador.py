@@ -172,3 +172,11 @@ def test_listas_de_dibujos_coinciden_con_la_plantilla():
     for nombre in ("POSES_PERRO", "POSES_GATO", "COLAS", "OBJETOS"):
         bloque = re.search(rf"export const {nombre} = \[(.*?)\] as const", ts, re.S).group(1)
         assert tuple(re.findall(r'"(\w+)"', bloque)) == getattr(modelos, nombre), nombre
+
+
+def test_no_repite_la_misma_pose_en_slides_seguidos():
+    datos = json.loads((EJEMPLOS / "cola-perro.json").read_text(encoding="utf-8"))
+    for s in datos["slides"][1:4]:
+        s["dibujo"] = {"pose": "echado"}
+    poses = [s.dibujo.pose for s in Guion.model_validate(datos).slides[1:4]]
+    assert all(a != b for a, b in zip(poses, poses[1:]))

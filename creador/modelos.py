@@ -61,6 +61,22 @@ class Guion(BaseModel):
     )
 
     @model_validator(mode="after")
+    def _sin_poses_seguidas(self):
+        """Dos slides seguidos no llevan el mismo dibujo (mismo animal, pose y cola): se cambia la pose del segundo."""
+        anterior = None
+        for s in self.slides:
+            d = s.dibujo
+            animal = (d.animal if d else None) or self.animal
+            if not d or not d.pose or animal == "ambos":
+                anterior = None
+                continue
+            poses = POSES_GATO if animal == "gato" else POSES_PERRO
+            if (animal, d.pose, d.cola) == anterior:
+                d.pose = next(p for p in poses if p not in (d.pose, "durmiendo"))
+            anterior = (animal, d.pose, d.cola)
+        return self
+
+    @model_validator(mode="after")
     def _orden_de_slides(self):
         tipos = [s.tipo for s in self.slides]
         if self.formato == "post_unico":
