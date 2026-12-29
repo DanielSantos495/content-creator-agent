@@ -250,9 +250,11 @@ export function objeto(nombre: string, t: Tinta): Dibujo {
       gen.path("M70 80 C80 70 90 70 96 80 C102 70 112 70 120 80", f), gen.path("M190 110 C198 102 206 102 212 110 C218 102 226 102 232 110", f),
       gen.rectangle(10, 280, 280, 26, r),
     ] };
-    case "cobija": return { vista: [340, 220], figuras: [
-      gen.path("M20 80 C100 40 240 120 320 70 L320 190 C240 230 100 160 20 200 Z", r),
-      gen.path("M60 90 L60 190 M140 90 L140 190 M220 100 L220 200", f),
+    // Cobija arrugada en el suelo, vista de lado: baja y ancha, con pliegues.
+    case "cobija": return { vista: [380, 130], figuras: [
+      gen.path("M12 112 C20 70 70 58 120 64 C170 44 230 70 270 56 C320 44 366 70 368 112 C300 126 80 128 12 112 Z", r),
+      gen.path("M90 70 C110 86 120 100 112 116 M200 60 C214 80 222 98 214 118 M300 58 C312 78 316 96 306 116", f),
+      gen.path("M368 112 C372 96 362 86 350 92", f),
     ] };
     case "premio": return { vista: [260, 160], figuras: [
       gen.path("M70 60 C40 30 10 60 40 80 C10 100 40 130 70 100 L190 100 C220 130 250 100 220 80 C250 60 220 30 190 60 Z", r),
