@@ -30,6 +30,11 @@ un título que funciona como gancho y un texto que entrega la idea completa.
 - Si el pedido trae un brief, respeta su tema, formato, gancho y ángulo. Si trae correcciones de un editor, \
 aplícalas todas.
 
+Dibujos:
+- Cada slide lleva un dibujo a mano de un perro o gato. En "dibujo" elige la pose, la cola y el objeto que mejor \
+ilustren el texto: el slide de la toalla lleva la toalla, el de la cola esponjada lleva cola esponjada. Si nada de la \
+lista encaja, elige solo una pose que acompañe el ánimo del slide (durmiendo, jugando...). Varía las poses entre slides.
+
 Voz:
 - Por defecto usa el tono "base" del nicho.
 - Si el pedido dice "Voz: peludo", narra el perro o el gato en primera persona ("cuando llegas, muevo la cola..."), \

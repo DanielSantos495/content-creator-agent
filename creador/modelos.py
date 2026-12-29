@@ -9,12 +9,35 @@ from pydantic import BaseModel, Field, model_validator
 LIMITES = {"portada": (50, 60), "contenido": (60, 170), "cierre": (50, 120), "unico": (60, 170)}
 
 
+# Deben coincidir con POSES_PERRO, POSES_GATO, COLAS y OBJETOS de visual/dibujos.tsx (lo verifica una prueba).
+POSES_PERRO = ("sentado", "parado", "echado", "jugando", "durmiendo")
+POSES_GATO = ("sentado", "parado", "echado", "estirandose", "durmiendo")
+COLAS = ("arriba", "moviendo", "baja", "gancho", "esponjada")
+OBJETOS = (
+    "pelota", "caja", "toalla", "vara", "cama", "arenera", "comedero", "correa", "rollo", "ventana", "cobija", "premio", "placa", "reloj",
+)
+
+
+class Dibujo(BaseModel):
+    """Lo que se dibuja en el slide: un animal en una pose y, si ayuda a entender, un objeto al lado."""
+
+    animal: Literal["perro", "gato"] | None = Field(default=None, description="Si es null, usa el animal del post")
+    pose: Literal["sentado", "parado", "echado", "jugando", "estirandose", "durmiendo"] | None = Field(
+        default=None, description="jugando solo existe para perro y estirandose solo para gato"
+    )
+    cola: Literal["arriba", "moviendo", "baja", "gancho", "esponjada"] | None = Field(
+        default=None, description="Solo si la posición de la cola es parte del mensaje; se ve mejor con pose parado"
+    )
+    objeto: Literal[OBJETOS] | None = Field(default=None, description="Un objeto del slide, si lo hay en la lista")
+
+
 class Slide(BaseModel):
     tipo: Literal["portada", "contenido", "cierre", "unico"]
     titulo: str = Field(min_length=1, max_length=60, description="Frase corta. En portada y cierre, máximo 50 caracteres")
     texto: str = Field(
         max_length=170, description="Una o dos frases. Máximo 60 caracteres en la portada, donde puede ir vacío, y 120 en el cierre"
     )
+    dibujo: Dibujo | None = Field(default=None, description="Qué ilustra este slide. Elige lo que mejor explique el texto")
 
     @model_validator(mode="after")
     def _cabe_en_la_plantilla(self):

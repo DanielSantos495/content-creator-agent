@@ -161,3 +161,14 @@ def test_pedido_lleva_la_voz():
 
     assert "Voz: peludo" in pedido_desde_brief({"tema": "t", "formato": "post_unico", "voz": "peludo"})
     assert "Voz: base" in pedido_desde_brief({"tema": "t", "formato": "carrusel"})
+
+
+def test_listas_de_dibujos_coinciden_con_la_plantilla():
+    import re
+
+    from creador import modelos
+
+    ts = (VISUAL / "dibujos.tsx").read_text(encoding="utf-8")
+    for nombre in ("POSES_PERRO", "POSES_GATO", "COLAS", "OBJETOS"):
+        bloque = re.search(rf"export const {nombre} = \[(.*?)\] as const", ts, re.S).group(1)
+        assert tuple(re.findall(r'"(\w+)"', bloque)) == getattr(modelos, nombre), nombre

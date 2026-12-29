@@ -5,7 +5,11 @@
     {
       "tipo": "unico",
       "titulo": "Si me ves en una caja, déjame ahí",
-      "texto": "Un espacio cerrado me hace sentir segura, sobre todo con visitas o ruido. Déjame una caja abierta en un rincón tranquilo."
+      "texto": "Un espacio cerrado me hace sentir segura, sobre todo con visitas o ruido. Déjame una caja abierta en un rincón tranquilo.",
+      "dibujo": {
+        "pose": "echado",
+        "objeto": "caja"
+      }
     }
   ],
   "caption": "Habla la gata de la casa.\n\nCuando llegan visitas o hay obra en el edificio, busco una caja, el clóset o el espacio debajo de la cama. Ahí me calmo y salgo cuando estoy lista. Si me sacas a la fuerza, me cuesta más tranquilizarme.\n\nUna caja de cartón en un rincón tranquilo es suficiente. ¿Dónde se esconde el tuyo?",

@@ -2,15 +2,67 @@
   "formato": "carrusel",
   "animal": "perro",
   "slides": [
-    {"tipo": "portada", "titulo": "Mover la cola no siempre es alegría", "texto": "Mira esto antes de acercarte a un perro"},
-    {"tipo": "contenido", "titulo": "Suelta y amplia", "texto": "La cola se mueve de lado a lado y el cuerpo la acompaña. Suele ser un perro cómodo y con ganas de saludar."},
-    {"tipo": "contenido", "titulo": "Alta y rígida", "texto": "Se mueve poco y rápido, con el cuerpo tenso. Está muy alerta: dale espacio y no lo toques."},
-    {"tipo": "contenido", "titulo": "Baja o entre las patas", "texto": "Suele ser miedo o incomodidad. Aléjate un poco y deja que él decida si se acerca."},
-    {"tipo": "contenido", "titulo": "Mira el cuerpo completo", "texto": "Orejas, boca y postura cuentan el resto. La cola sola no alcanza para saber qué siente."},
-    {"tipo": "cierre", "titulo": "¿Cómo mueve la cola el tuyo?", "texto": "Guárdalo para tu próximo paseo y cuéntame cómo se llama tu peludo."}
+    {
+      "tipo": "portada",
+      "titulo": "Mover la cola no siempre es alegría",
+      "texto": "Mira esto antes de acercarte a un perro",
+      "dibujo": {
+        "pose": "parado",
+        "cola": "moviendo"
+      }
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "Suelta y amplia",
+      "texto": "La cola se mueve de lado a lado y el cuerpo la acompaña. Suele ser un perro cómodo y con ganas de saludar.",
+      "dibujo": {
+        "pose": "parado",
+        "cola": "moviendo"
+      }
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "Alta y rígida",
+      "texto": "Se mueve poco y rápido, con el cuerpo tenso. Está muy alerta: dale espacio y no lo toques.",
+      "dibujo": {
+        "pose": "parado",
+        "cola": "arriba"
+      }
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "Baja o entre las patas",
+      "texto": "Suele ser miedo o incomodidad. Aléjate un poco y deja que él decida si se acerca.",
+      "dibujo": {
+        "pose": "parado",
+        "cola": "baja"
+      }
+    },
+    {
+      "tipo": "contenido",
+      "titulo": "Mira el cuerpo completo",
+      "texto": "Orejas, boca y postura cuentan el resto. La cola sola no alcanza para saber qué siente.",
+      "dibujo": {
+        "pose": "sentado"
+      }
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿Cómo mueve la cola el tuyo?",
+      "texto": "Guárdalo para tu próximo paseo y cuéntame cómo se llama tu peludo.",
+      "dibujo": {
+        "pose": "jugando",
+        "objeto": "pelota"
+      }
+    }
   ],
   "caption": "Un perro que mueve la cola puede estar feliz, nervioso o pidiendo espacio.\n\nLa pista está en el resto del cuerpo: si está suelto, va bien; si está tenso, mejor esperar.\n\nCada perro es distinto, y la forma de la cola también cambia según la raza. ¿Qué hace el tuyo cuando llegas a casa?",
-  "hashtags": ["#perros", "#lenguajecanino", "#perrosfelices", "#mascotascolombia"],
+  "hashtags": [
+    "#perros",
+    "#lenguajecanino",
+    "#perrosfelices",
+    "#mascotascolombia"
+  ],
   "texto_alternativo": "Carrusel ilustrado que explica qué puede indicar la cola de un perro según su posición y movimiento, y recuerda mirar el cuerpo completo.",
   "datos_por_verificar": [
     "Una cola alta y rígida con cuerpo tenso indica alerta",
