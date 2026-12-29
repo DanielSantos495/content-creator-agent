@@ -10,7 +10,7 @@ LIMITES = {"portada": (50, 60), "contenido": (60, 170), "cierre": (50, 120), "un
 
 
 # Deben coincidir con POSES_PERRO, POSES_GATO, COLAS y OBJETOS de visual/dibujos.tsx (lo verifica una prueba).
-POSES_PERRO = ("sentado", "parado", "echado", "jugando", "durmiendo")
+POSES_PERRO = ("sentado", "parado", "echado", "jugando", "durmiendo", "olfateando")
 POSES_GATO = ("sentado", "parado", "echado", "estirandose", "durmiendo")
 COLAS = ("arriba", "moviendo", "baja", "gancho", "esponjada")
 OBJETOS = (
@@ -22,8 +22,8 @@ class Dibujo(BaseModel):
     """Lo que se dibuja en el slide: un animal en una pose y, si ayuda a entender, un objeto al lado."""
 
     animal: Literal["perro", "gato"] | None = Field(default=None, description="Si es null, usa el animal del post")
-    pose: Literal["sentado", "parado", "echado", "jugando", "estirandose", "durmiendo"] | None = Field(
-        default=None, description="jugando solo existe para perro y estirandose solo para gato"
+    pose: Literal["sentado", "parado", "echado", "jugando", "estirandose", "durmiendo", "olfateando"] | None = Field(
+        default=None, description="jugando y olfateando solo existen para perro; estirandose solo para gato"
     )
     cola: Literal["arriba", "moviendo", "baja", "gancho", "esponjada"] | None = Field(
         default=None, description="Solo si la posición de la cola es parte del mensaje; se ve mejor con pose parado"
