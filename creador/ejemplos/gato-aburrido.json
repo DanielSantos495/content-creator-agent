@@ -5,32 +5,55 @@
     {
       "tipo": "portada",
       "titulo": "4 juegos para un gato aburrido",
-      "texto": "Fáciles de armar en casa"
+      "texto": "Fáciles de armar en casa",
+      "dibujo": {
+        "pose": "sentado"
+      }
     },
     {
       "tipo": "contenido",
       "titulo": "La caja con huecos",
-      "texto": "Abre huecos en una caja sin grapas ni cinta. Mete una pelota que no le quepa en la boca."
+      "texto": "Abre huecos en una caja sin grapas ni cinta. Mete una pelota que no le quepa en la boca.",
+      "dibujo": {
+        "pose": "sentado",
+        "objeto": "caja"
+      }
     },
     {
       "tipo": "contenido",
       "titulo": "Croquetas escondidas",
-      "texto": "Reparte parte de su comida en tres rincones. Buscarla lo pone a oler y a moverse."
+      "texto": "Reparte parte de su comida en tres rincones. Buscarla lo pone a oler y a moverse.",
+      "dibujo": {
+        "pose": "echado",
+        "objeto": "comedero"
+      }
     },
     {
       "tipo": "contenido",
       "titulo": "La presa que se escapa",
-      "texto": "Arrastra una vara o una tira de tela lejos de él, no hacia su cara. Juega a su lado y guárdala al terminar."
+      "texto": "Arrastra una vara o una tira de tela lejos de él, no hacia su cara. Juega a su lado y guárdala al terminar.",
+      "dibujo": {
+        "pose": "parado",
+        "cola": "gancho",
+        "objeto": "vara"
+      }
     },
     {
       "tipo": "contenido",
       "titulo": "El mirador",
-      "texto": "Despeja un lugar junto a una ventana cerrada. Ver pájaros y gente también lo entretiene."
+      "texto": "Despeja un lugar junto a una ventana cerrada. Ver pájaros y gente también lo entretiene.",
+      "dibujo": {
+        "pose": "sentado",
+        "objeto": "ventana"
+      }
     },
     {
       "tipo": "cierre",
       "titulo": "Empieza con uno hoy",
-      "texto": "Juega un rato con él cada día. Guárdalo y cuéntame cuál le gustó a tu peludo."
+      "texto": "Juega un rato con él cada día. Guárdalo y cuéntame cuál le gustó a tu peludo.",
+      "dibujo": {
+        "pose": "durmiendo"
+      }
     }
   ],
   "caption": "A un gato de apartamento le encanta jugar a cazar, aunque sea de mentiras.\n\nEstos cuatro juegos son fáciles de armar en casa. Prueba uno por día y quédate con el que más le guste.\n\nJuega siempre con él a la vista y guarda la vara, la tela y cualquier hilo al terminar: tragarse un hilo es peligroso para un gato y puede ser una emergencia.",

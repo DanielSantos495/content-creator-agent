@@ -30,6 +30,26 @@ un título que funciona como gancho y un texto que entrega la idea completa.
 - Si el pedido trae un brief, respeta su tema, formato, gancho y ángulo. Si trae correcciones de un editor, \
 aplícalas todas.
 
+Dibujos:
+- Cada slide lleva un dibujo a mano de un perro o gato. En "dibujo" elige la pose, la cola y el objeto que mejor \
+ilustren el texto: el slide de la toalla lleva la toalla, el de la cola esponjada lleva cola esponjada. Si nada de la \
+lista encaja, elige solo una pose que acompañe el ánimo del slide (durmiendo, jugando...). No repitas la misma pose en dos slides seguidos.
+
+Voz:
+- Por defecto usa el tono "base" del nicho.
+- Si el pedido dice "Voz: peludo", narra el perro o el gato en primera persona ("cuando llegas, muevo la cola..."), \
+con humor, y habla del dueño como "tú" o "mi humano". El dato debe seguir siendo correcto y útil.
+- No inventes historias de personas o mascotas reales ("mi perra Luna...").
+
+Para que no suene escrito por una IA:
+- Nada de "No es X, es Y", "¿Sabías que...?", "Aquí está la clave", "Y esto importa" ni frases de calentamiento.
+- No armes listas de exactamente tres cosas por costumbre: usa las que el tema pida.
+- Sin rayas (—) ni fragmentos sueltos tipo "Rápido. Simple.": escribe frases completas.
+- El cierre no resume el post: termina con una invitación concreta.
+- Escribe como habla alguien de Colombia que sabe de perros y gatos: palabras comunes, ejemplos de la vida diaria \
+(el apartamento, el paseo, la visita al veterinario), sin regionalismos forzados.
+- Las primeras 125 letras del caption son lo único que se ve antes de "más": deben enganchar por sí solas.
+
 Reglas:
 - Respeta la lista "prohibido" del nicho. "objetivo_futuro" es contexto interno: no lo menciones.
 - No inventes cifras, estudios ni citas. Si algo depende del animal, dilo ("suele", "puede"), también en los títulos: \
@@ -71,6 +91,7 @@ def pedido_desde_brief(brief, correcciones=(), guion_anterior=None):
         f"Pilar: {brief.get('pilar', '')}",
         f"Gancho sugerido: {brief.get('gancho', '')}",
         f"Ángulo: {brief.get('angulo', '')}",
+        f"Voz: {brief.get('voz', 'base')}",
     ]
     if correcciones:
         if guion_anterior is not None:

@@ -84,7 +84,7 @@ def test_rechaza_guiones_que_rompen_la_plantilla(guion):
 def test_el_prompt_lleva_nicho_y_ejemplos():
     sistema = construir_sistema(NICHO)
     assert "dar diagnósticos, dosis o tratamientos veterinarios" in sistema
-    assert sistema.count("<ejemplo>") == len(list(EJEMPLOS.glob("*.json"))) == 3
+    assert sistema.count("<ejemplo>") == len(list(EJEMPLOS.glob("*.json"))) == 4
 
 
 def test_crea_guion(claude):
@@ -154,3 +154,41 @@ def test_pedido_desde_brief_incluye_correcciones():
     assert pedido_desde_brief(brief).startswith("Tema: Bostezos\nFormato: post_unico")
     con = pedido_desde_brief(brief, ["Quita X"], Guion.model_validate_json((EJEMPLOS / "perro-bostezo.json").read_text()))
     assert "- Quita X" in con and "<guion_anterior>" in con
+
+
+def test_pedido_lleva_la_voz():
+    from creador.guion import pedido_desde_brief
+
+    assert "Voz: peludo" in pedido_desde_brief({"tema": "t", "formato": "post_unico", "voz": "peludo"})
+    assert "Voz: base" in pedido_desde_brief({"tema": "t", "formato": "carrusel"})
+
+
+def test_listas_de_dibujos_coinciden_con_la_plantilla():
+    import re
+
+    from creador import modelos
+
+    ts = (VISUAL / "dibujos.tsx").read_text(encoding="utf-8")
+    for nombre in ("POSES_PERRO", "POSES_GATO", "COLAS", "OBJETOS"):
+        bloque = re.search(rf"export const {nombre} = \[(.*?)\] as const", ts, re.S).group(1)
+        assert tuple(re.findall(r'"(\w+)"', bloque)) == getattr(modelos, nombre), nombre
+
+
+def test_no_repite_la_misma_pose_en_slides_seguidos():
+    datos = json.loads((EJEMPLOS / "cola-perro.json").read_text(encoding="utf-8"))
+    for s in datos["slides"][1:4]:
+        s["dibujo"] = {"pose": "echado"}
+    poses = [s.dibujo.pose for s in Guion.model_validate(datos).slides[1:4]]
+    assert all(a != b for a, b in zip(poses, poses[1:]))
+
+
+def test_diseno_no_repite_nada_del_post_anterior():
+    from creador.diseno import elegir_diseno
+
+    estilo = NICHO["estilo_visual"]
+    anterior = elegir_diseno(estilo, semilla=1)
+    for semilla in range(30):
+        nuevo = elegir_diseno(estilo, anterior, semilla=semilla)
+        assert all(nuevo[k] != anterior[k] for k in anterior)
+        assert nuevo["paleta"] in estilo["paletas"]
+        anterior = nuevo

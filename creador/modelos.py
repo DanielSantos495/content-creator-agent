@@ -9,12 +9,35 @@ from pydantic import BaseModel, Field, model_validator
 LIMITES = {"portada": (50, 60), "contenido": (60, 170), "cierre": (50, 120), "unico": (60, 170)}
 
 
+# Deben coincidir con POSES_PERRO, POSES_GATO, COLAS y OBJETOS de visual/dibujos.tsx (lo verifica una prueba).
+POSES_PERRO = ("sentado", "parado", "echado", "jugando", "durmiendo", "olfateando")
+POSES_GATO = ("sentado", "parado", "echado", "estirandose", "durmiendo")
+COLAS = ("arriba", "moviendo", "baja", "gancho", "esponjada")
+OBJETOS = (
+    "pelota", "caja", "toalla", "vara", "cama", "arenera", "comedero", "correa", "rollo", "ventana", "cobija", "premio", "placa", "reloj",
+)
+
+
+class Dibujo(BaseModel):
+    """Lo que se dibuja en el slide: un animal en una pose y, si ayuda a entender, un objeto al lado."""
+
+    animal: Literal["perro", "gato"] | None = Field(default=None, description="Si es null, usa el animal del post")
+    pose: Literal["sentado", "parado", "echado", "jugando", "estirandose", "durmiendo", "olfateando"] | None = Field(
+        default=None, description="jugando y olfateando solo existen para perro; estirandose solo para gato"
+    )
+    cola: Literal["arriba", "moviendo", "baja", "gancho", "esponjada"] | None = Field(
+        default=None, description="Solo si la posición de la cola es parte del mensaje; se ve mejor con pose parado"
+    )
+    objeto: Literal[OBJETOS] | None = Field(default=None, description="Un objeto del slide, si lo hay en la lista")
+
+
 class Slide(BaseModel):
     tipo: Literal["portada", "contenido", "cierre", "unico"]
     titulo: str = Field(min_length=1, max_length=60, description="Frase corta. En portada y cierre, máximo 50 caracteres")
     texto: str = Field(
         max_length=170, description="Una o dos frases. Máximo 60 caracteres en la portada, donde puede ir vacío, y 120 en el cierre"
     )
+    dibujo: Dibujo | None = Field(default=None, description="Qué ilustra este slide. Elige lo que mejor explique el texto")
 
     @model_validator(mode="after")
     def _cabe_en_la_plantilla(self):
@@ -22,6 +45,12 @@ class Slide(BaseModel):
         if len(self.titulo) > titulo or len(self.texto) > texto:
             raise ValueError(f"en {self.tipo} el título admite {titulo} caracteres y el texto {texto}")
         return self
+
+
+class Diseno(BaseModel):
+    paleta: str
+    papel: Literal["liso", "rayado", "cuadriculado"]
+    composicion: Literal["clasica", "invertida", "centro", "nota"]
 
 
 class Guion(BaseModel):
@@ -36,6 +65,23 @@ class Guion(BaseModel):
     datos_por_verificar: list[str] = Field(
         description="Afirmaciones sobre salud o comportamiento que una persona debe comprobar antes de publicar"
     )
+    diseno: Diseno | None = Field(default=None, description="Déjalo en null: lo asigna el sistema")
+
+    @model_validator(mode="after")
+    def _sin_poses_seguidas(self):
+        """Dos slides seguidos no llevan el mismo dibujo (mismo animal, pose y cola): se cambia la pose del segundo."""
+        anterior = None
+        for s in self.slides:
+            d = s.dibujo
+            animal = (d.animal if d else None) or self.animal
+            if not d or not d.pose or animal == "ambos":
+                anterior = None
+                continue
+            poses = POSES_GATO if animal == "gato" else POSES_PERRO
+            if (animal, d.pose, d.cola) == anterior:
+                d.pose = next(p for p in poses if p not in (d.pose, "durmiendo"))
+            anterior = (animal, d.pose, d.cola)
+        return self
 
     @model_validator(mode="after")
     def _orden_de_slides(self):

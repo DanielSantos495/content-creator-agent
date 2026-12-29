@@ -21,7 +21,7 @@ def senal(url="https://reddit.com/r/dogs/1", pilar=PILAR):
 
 
 def brief(**extra):
-    return {"tema": "Juegos para gatos", "pilar": PILAR, "formato": "carrusel", "gancho": "g", "angulo": "a", **extra}
+    return {"tema": "Juegos para gatos", "pilar": PILAR, "formato": "carrusel", "gancho": "g", "angulo": "a", "voz": "base", **extra}
 
 
 @pytest.fixture

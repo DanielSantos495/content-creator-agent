@@ -5,7 +5,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from creador.diseno import elegir_diseno, estilo_para_render
 from creador.guion import CreadorError
+from creador.modelos import Diseno
 
 VISUAL = Path(__file__).resolve().parent.parent / "visual"
 
@@ -17,7 +19,12 @@ def renderizar(guion, nicho, carpeta):
         raise CreadorError("Falta instalar la parte visual: cd visual && npm install")
     for viejo in carpeta.glob("slide-*.jpg"):
         viejo.unlink()
-    entrada = json.dumps({"guion": guion.model_dump(), "estilo": nicho["estilo_visual"]}, ensure_ascii=False)
+    estilo = nicho["estilo_visual"]
+    if guion.diseno is None:
+        # Sin diseño asignado (pruebas o CLI): uno fijo por título, para que volver a renderizar dé lo mismo.
+        guion.diseno = Diseno(**elegir_diseno(estilo, semilla=guion.slides[0].titulo))
+    diseno = guion.diseno.model_dump()
+    entrada = json.dumps({"guion": guion.model_dump(), "estilo": estilo_para_render(estilo, diseno)}, ensure_ascii=False)
     r = subprocess.run(
         [npm, "run", "--silent", "render", "--", str(carpeta.resolve())],
         cwd=VISUAL, input=entrada, text=True, encoding="utf-8", capture_output=True,

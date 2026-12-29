@@ -22,6 +22,8 @@ Criterios:
 - Formato "carrusel" para temas con pasos, listas o comparaciones. "post_unico" para una sola idea fuerte, \
 un dato curioso o una pregunta. Aproximadamente uno de cada cuatro posts debe ser post_unico.
 - Si ninguna señal sirve, puedes proponer un tema evergreen de un pilar poco usado; deja senal_id en null.
+- Voz "peludo" (narra el animal en primera persona) en uno de cada cuatro posts, más o menos, sobre todo en \
+curiosidades y temas con humor. Mira el historial para no repetirla seguido. El resto, voz "base".
 - El gancho es la frase de portada: concreta, sin clickbait, entendible en dos segundos."""
 
 
@@ -31,6 +33,7 @@ class Brief(BaseModel):
     formato: Literal["carrusel", "post_unico"]
     gancho: str = Field(description="Frase de portada, máximo 50 caracteres")
     angulo: str = Field(description="Qué hace distinto este post y qué se lleva quien lo lee")
+    voz: Literal["base", "peludo"] = Field(description="base: tono cercano del nicho. peludo: narra el animal")
     senal_id: int | None = Field(description="ID de la señal en la que se basa, o null")
     justificacion: str = Field(description="Por qué este tema hoy, en una frase")
 

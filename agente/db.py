@@ -194,9 +194,17 @@ class Base:
     def historial(self, nicho, limite=30):
         """Últimos posts que pasaron de idea, para que el Estratega no repita temas."""
         return [dict(f) for f in self.con.execute(
-            "SELECT id, tema, formato, pilar, gancho, estado, motivo_rechazo FROM posts"
+            "SELECT id, tema, formato, pilar, gancho, json_extract(brief, '$.voz') AS voz, estado, motivo_rechazo FROM posts"
             " WHERE nicho = ? ORDER BY id DESC LIMIT ?", (nicho, limite)
         ).fetchall()]
+
+    def ultimo_diseno(self, nicho):
+        """Paleta, papel y composición del último post renderizado, para no repetirlos en el siguiente."""
+        f = self.con.execute(
+            "SELECT json_extract(guion, '$.diseno') FROM posts WHERE nicho = ? AND json_extract(guion, '$.diseno') IS NOT NULL"
+            " ORDER BY id DESC LIMIT 1", (nicho,)
+        ).fetchone()
+        return json.loads(f[0]) if f else None
 
     def listos_para_publicar(self, nicho):
         return [dict(f) for f in self.con.execute(
