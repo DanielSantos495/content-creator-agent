@@ -1,149 +1,125 @@
-// Plantilla "peludos-calido". Satori solo soporta flexbox y un subconjunto de CSS.
+// Plantilla "cuaderno": papel con grano, dibujos a tinta, títulos a mano y resaltador.
+// Satori solo soporta flexbox y un subconjunto de CSS.
+import { circulo, gatoEchado, gatoSentado, huella, perroEchado, perroSentado, subrayado, Trazo, type Dibujo } from "./dibujos.js";
+
 export const ANCHO = 1080;
 export const ALTO = 1350;
 const MARGEN = 96;
 
 export type Animal = "perro" | "gato" | "ambos";
 export type Slide = { tipo: "portada" | "contenido" | "cierre" | "unico"; titulo: string; texto: string };
-export type Estilo = { paleta: [string, string, string] };
+// paleta: papel, tinta, acento, marcador
+export type Estilo = { paleta: [string, string, string, string] };
 export type Entrada = { guion: { animal: Animal; slides: Slide[] }; estilo: Estilo };
 
-function Huella({ color, ancho }: { color: string; ancho: number }) {
-  return (
-    <svg width={ancho} height={ancho * 0.9} viewBox="0 0 100 90">
-      <g fill={color}>
-        <ellipse cx="12" cy="38" rx="10" ry="14" />
-        <ellipse cx="36" cy="16" rx="11" ry="15" />
-        <ellipse cx="64" cy="16" rx="11" ry="15" />
-        <ellipse cx="88" cy="38" rx="10" ry="14" />
-        <path d="M50 38 C68 38 82 58 80 72 C78 86 62 84 50 82 C38 84 22 86 20 72 C18 58 32 38 50 38 Z" />
-      </g>
-    </svg>
-  );
+const POSES = {
+  perro: [perroSentado, perroEchado],
+  gato: [gatoSentado, gatoEchado],
+};
+
+// Elige pose y semilla según el slide, para que cada uno tenga un dibujo distinto.
+function dibujo(animal: Animal, indice: number, tinta: string, relleno?: string): Dibujo {
+  const especie = animal === "ambos" ? (indice % 2 ? "gato" : "perro") : animal;
+  const poses = POSES[especie];
+  return poses[indice % poses.length](tinta, 11 + indice * 7, relleno);
 }
 
-type Tonos = { pelo: string; detalle: string; claro: string };
+// Los títulos a mano bajan de tamaño cuando son largos.
+const tamano = (titulo: string, base: number) => (titulo.length > 42 ? base * 0.78 : titulo.length > 26 ? base * 0.88 : base);
+const giro = (indice: number) => `rotate(${[-1.2, 0.8, -0.6, 1][indice % 4]}deg)`;
 
-function Ojos({ detalle }: { detalle: string }) {
-  return (
-    <g>
-      <circle cx="72" cy="104" r="9" fill={detalle} />
-      <circle cx="128" cy="104" r="9" fill={detalle} />
-      <circle cx="75" cy="101" r="3" fill="#FFFFFF" />
-      <circle cx="131" cy="101" r="3" fill="#FFFFFF" />
-    </g>
-  );
-}
-
-function Perro({ ancho, pelo, detalle, claro }: Tonos & { ancho: number }) {
-  return (
-    <svg width={ancho} height={ancho} viewBox="0 0 200 200">
-      <rect x="32" y="36" width="136" height="146" rx="66" fill={pelo} />
-      <path d="M52 40 C22 34 6 62 8 104 C9 130 34 134 42 112 C50 90 50 66 66 46 Z" fill={detalle} />
-      <path d="M148 40 C178 34 194 62 192 104 C191 130 166 134 158 112 C150 90 150 66 134 46 Z" fill={detalle} />
-      <ellipse cx="100" cy="146" rx="40" ry="32" fill={claro} />
-      <Ojos detalle={detalle} />
-      <ellipse cx="100" cy="131" rx="14" ry="10" fill={detalle} />
-      <path d="M100 141 V152 M80 152 Q90 164 100 152 Q110 164 120 152" stroke={detalle} strokeWidth="5" strokeLinecap="round" fill="none" />
-    </svg>
-  );
-}
-
-function Gato({ ancho, pelo, detalle, claro }: Tonos & { ancho: number }) {
-  return (
-    <svg width={ancho} height={ancho} viewBox="0 0 200 200">
-      <path d="M30 100 L34 24 Q36 14 46 21 L88 50 H112 L154 21 Q164 14 166 24 L170 100 Z" fill={pelo} />
-      <path d="M46 68 L48 40 L70 56 Z M154 68 L152 40 L130 56 Z" fill={claro} />
-      <ellipse cx="100" cy="116" rx="76" ry="66" fill={pelo} />
-      <ellipse cx="100" cy="143" rx="32" ry="23" fill={claro} />
-      <Ojos detalle={detalle} />
-      <path d="M91 127 H109 L100 137 Z" fill={detalle} stroke={detalle} strokeWidth="4" strokeLinejoin="round" />
-      <path d="M100 138 V144 M84 145 Q92 155 100 145 Q108 155 116 145" stroke={detalle} strokeWidth="5" strokeLinecap="round" fill="none" />
-      <path d="M52 130 L14 123 M52 142 L16 147 M148 130 L186 123 M148 142 L184 147" stroke={detalle} strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function Mascotas({ animal, ...tonos }: Tonos & { animal: Animal }) {
-  if (animal === "perro") return <Perro ancho={520} {...tonos} />;
-  if (animal === "gato") return <Gato ancho={520} {...tonos} />;
-  return (
-    <div style={{ display: "flex", gap: 32 }}>
-      <Perro ancho={400} {...tonos} />
-      <Gato ancho={400} {...tonos} />
-    </div>
-  );
-}
-
-// El título baja de tamaño cuando es largo, para que no se desborde.
-const tamano = (titulo: string, base: number) => (titulo.length > 42 ? base * 0.8 : titulo.length > 26 ? base * 0.9 : base);
-
-function Progreso({ indice, total, color }: { indice: number; total: number; color: string }) {
-  return (
-    <div style={{ display: "flex", gap: 14 }}>
-      {Array.from({ length: total }, (_, i) => (
-        <div
-          key={i}
-          style={{ width: i === indice ? 52 : 16, height: 16, borderRadius: 8, background: color, opacity: i === indice ? 1 : 0.3 }}
-        />
-      ))}
-    </div>
-  );
+function Cinta({ indice, color }: { indice: number; color: string }) {
+  const izquierda = [420, 120, 700, 300][indice % 4];
+  return <div style={{ position: "absolute", top: 36, left: izquierda, width: 230, height: 60, background: color, opacity: 0.55, transform: `rotate(${indice % 2 ? 5 : -4}deg)` }} />;
 }
 
 export function SlideVista({ slide, indice, total, animal, estilo }: {
   slide: Slide; indice: number; total: number; animal: Animal; estilo: Estilo;
 }) {
-  const [crema, acento, oscuro] = estilo.paleta;
-  // En los slides de contenido acompaña una sola mascota; si el tema es de ambos, se turnan.
-  const Acompanante = animal === "gato" || (animal === "ambos" && indice % 2 === 0) ? Gato : Perro;
-  const esContenido = slide.tipo === "contenido";
-  const esUnico = slide.tipo === "unico";
-  const fondo = slide.tipo === "portada" ? acento : slide.tipo === "cierre" ? oscuro : crema;
-  const tinta = slide.tipo === "cierre" ? crema : oscuro;
+  const [papel, tinta, acento, marcador] = estilo.paleta;
+  const base = {
+    display: "flex", flexDirection: "column" as const, position: "relative" as const, boxSizing: "border-box" as const,
+    width: ANCHO, height: ALTO, padding: MARGEN, background: papel, color: tinta, fontFamily: "Nunito",
+  };
+  const Texto = ({ color = tinta }: { color?: string }) =>
+    slide.texto ? <div style={{ display: "flex", fontSize: 52, lineHeight: 1.4, color }}>{slide.texto}</div> : null;
+  const Pagina = ({ color }: { color: string }) => (
+    <div style={{ display: "flex", position: "absolute", right: MARGEN, bottom: 56, fontFamily: "Caveat", fontSize: 44, color }}>
+      {indice + 1}/{total}
+    </div>
+  );
 
-  return (
-    <div
-      style={{
-        display: "flex", flexDirection: "column", justifyContent: "space-between",
-        boxSizing: "border-box", width: ANCHO, height: ALTO, padding: MARGEN, background: fondo, color: tinta, fontFamily: "Inter",
-      }}
-    >
-      {slide.tipo === "portada" && <Mascotas animal={animal} pelo={crema} detalle={oscuro} claro="#FFFFFF" />}
-      {esContenido && (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div style={{ display: "flex", fontSize: 400, fontWeight: 800, lineHeight: 0.85, letterSpacing: -16, color: acento }}>
-            {indice}
+  if (slide.tipo === "portada") {
+    const figura = animal === "ambos" ? (
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 20 }}>
+        <Trazo dibujo={perroSentado(tinta, 7, marcador)} ancho={420} />
+        <Trazo dibujo={gatoSentado(tinta, 9, acento)} ancho={360} />
+      </div>
+    ) : (
+      <Trazo dibujo={dibujo(animal, 0, tinta, marcador)} ancho={560} />
+    );
+    return (
+      <div style={{ ...base, justifyContent: "space-between" }}>
+        <Cinta indice={indice} color={marcador} />
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 60 }}>{figura}</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ display: "flex", fontFamily: "Caveat", fontSize: tamano(slide.titulo, 132), lineHeight: 0.95, transform: giro(indice) }}>
+            {slide.titulo}
           </div>
-          <Acompanante ancho={260} pelo={acento} detalle={oscuro} claro={crema} />
+          <Trazo dibujo={subrayado(acento, 520, 3)} ancho={520} />
+          <Texto />
         </div>
-      )}
-      {slide.tipo === "cierre" && <Huella color={acento} ancho={280} />}
-      {esUnico && (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          {animal === "ambos" ? (
-            <div style={{ display: "flex", gap: 24 }}>
-              <Perro ancho={300} pelo={acento} detalle={oscuro} claro="#FFFFFF" />
-              <Gato ancho={300} pelo={acento} detalle={oscuro} claro="#FFFFFF" />
-            </div>
-          ) : (
-            <Acompanante ancho={400} pelo={acento} detalle={oscuro} claro="#FFFFFF" />
-          )}
-          <Huella color={acento} ancho={120} />
-        </div>
-      )}
+      </div>
+    );
+  }
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-        <div style={{ display: "flex", fontSize: tamano(slide.titulo, esContenido || esUnico ? 100 : 118), fontWeight: 800, lineHeight: 1.05, letterSpacing: -3 }}>
+  if (slide.tipo === "cierre") {
+    return (
+      <div style={{ ...base, background: tinta, color: papel, justifyContent: "center", gap: 12 }}>
+        <div style={{ display: "flex", fontFamily: "Caveat", fontSize: tamano(slide.titulo, 150), lineHeight: 0.95, transform: giro(indice) }}>
           {slide.titulo}
         </div>
-        {slide.texto && <div style={{ display: "flex", fontSize: 54, lineHeight: 1.4 }}>{slide.texto}</div>}
-        {!esUnico && (
-          <div style={{ display: "flex", marginTop: 28 }}>
-            <Progreso indice={indice} total={total} color={slide.tipo === "portada" ? oscuro : acento} />
+        <Trazo dibujo={subrayado(marcador, 600, 5)} ancho={600} />
+        <div style={{ display: "flex", marginTop: 28 }}><Texto color={papel} /></div>
+        <div style={{ display: "flex", position: "absolute", right: 80, bottom: 80 }}>
+          <Trazo dibujo={dibujo(animal, indice, papel)} ancho={300} />
+        </div>
+        <div style={{ display: "flex", position: "absolute", left: MARGEN, bottom: 90 }}>
+          <Trazo dibujo={huella(marcador, 4)} ancho={90} />
+        </div>
+      </div>
+    );
+  }
+
+  const unico = slide.tipo === "unico";
+  return (
+    <div style={{ ...base, justifyContent: "space-between" }}>
+      {unico && <Cinta indice={indice + 1} color={marcador} />}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        {unico ? (
+          <Trazo dibujo={dibujo(animal, 0, tinta, marcador)} ancho={460} />
+        ) : (
+          <div style={{ display: "flex", position: "relative", width: 200, height: 200, alignItems: "center", justifyContent: "center" }}>
+            <div style={{ display: "flex", position: "absolute", top: 0, left: 0 }}>
+              <Trazo dibujo={circulo(acento, 11 + indice)} ancho={200} />
+            </div>
+            <div style={{ display: "flex", fontFamily: "Caveat", fontSize: 140 }}>{indice}</div>
           </div>
         )}
+        {unico ? (
+          <Trazo dibujo={huella(acento, 8)} ancho={110} />
+        ) : (
+          <Trazo dibujo={dibujo(animal, indice, tinta)} ancho={400} />
+        )}
       </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 28, marginBottom: unico ? 0 : 24 }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontWeight: 800, fontSize: tamano(slide.titulo, 92), lineHeight: 1.06, letterSpacing: -1 }}>{slide.titulo}</div>
+          <Trazo dibujo={subrayado(marcador, 420, 20 + indice, 18)} ancho={420} />
+        </div>
+        <Texto />
+      </div>
+      {!unico && <Pagina color={acento} />}
     </div>
   );
 }

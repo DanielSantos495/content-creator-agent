@@ -194,7 +194,7 @@ class Base:
     def historial(self, nicho, limite=30):
         """Últimos posts que pasaron de idea, para que el Estratega no repita temas."""
         return [dict(f) for f in self.con.execute(
-            "SELECT id, tema, formato, pilar, gancho, estado, motivo_rechazo FROM posts"
+            "SELECT id, tema, formato, pilar, gancho, json_extract(brief, '$.voz') AS voz, estado, motivo_rechazo FROM posts"
             " WHERE nicho = ? ORDER BY id DESC LIMIT ?", (nicho, limite)
         ).fetchall()]
 

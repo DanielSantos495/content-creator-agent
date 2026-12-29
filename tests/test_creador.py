@@ -84,7 +84,7 @@ def test_rechaza_guiones_que_rompen_la_plantilla(guion):
 def test_el_prompt_lleva_nicho_y_ejemplos():
     sistema = construir_sistema(NICHO)
     assert "dar diagnósticos, dosis o tratamientos veterinarios" in sistema
-    assert sistema.count("<ejemplo>") == len(list(EJEMPLOS.glob("*.json"))) == 3
+    assert sistema.count("<ejemplo>") == len(list(EJEMPLOS.glob("*.json"))) == 4
 
 
 def test_crea_guion(claude):
@@ -154,3 +154,10 @@ def test_pedido_desde_brief_incluye_correcciones():
     assert pedido_desde_brief(brief).startswith("Tema: Bostezos\nFormato: post_unico")
     con = pedido_desde_brief(brief, ["Quita X"], Guion.model_validate_json((EJEMPLOS / "perro-bostezo.json").read_text()))
     assert "- Quita X" in con and "<guion_anterior>" in con
+
+
+def test_pedido_lleva_la_voz():
+    from creador.guion import pedido_desde_brief
+
+    assert "Voz: peludo" in pedido_desde_brief({"tema": "t", "formato": "post_unico", "voz": "peludo"})
+    assert "Voz: base" in pedido_desde_brief({"tema": "t", "formato": "carrusel"})

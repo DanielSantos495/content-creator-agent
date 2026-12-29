@@ -24,9 +24,12 @@ fuentes:
   rss: []
 formatos: [carrusel, reel_animado, post_unico]
 estilo_visual:
-  plantilla: peludos-calido
-  paleta: ["#FFF4E6", "#E8743B", "#3B2A20"]
-  tipografia: Inter
+  plantilla: cuaderno
+  paleta: ["#FBF5E9", "#2A221C", "#E8743B", "#F4B23E"]  # papel, tinta, acento, marcador
+  tipografia: Caveat (títulos a mano) y Nunito (texto)
+tono:
+  base: "cercano y directo: de tú, frases cortas y consejos concretos, como un amigo de Colombia que sabe de perros y gatos"
+  peludo_habla: "en uno de cada cuatro posts, más o menos (curiosidades, humor), narra el perro o el gato en primera persona, con humor y sin perder el dato útil"
 cta:
   principal: "Guárdalo y cuéntame cómo se llama tu peludo"
   secundario: "Compártelo con alguien que tenga perro o gato"

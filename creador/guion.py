@@ -30,6 +30,12 @@ un título que funciona como gancho y un texto que entrega la idea completa.
 - Si el pedido trae un brief, respeta su tema, formato, gancho y ángulo. Si trae correcciones de un editor, \
 aplícalas todas.
 
+Voz:
+- Por defecto usa el tono "base" del nicho.
+- Si el pedido dice "Voz: peludo", narra el perro o el gato en primera persona ("cuando llegas, muevo la cola..."), \
+con humor, y habla del dueño como "tú" o "mi humano". El dato debe seguir siendo correcto y útil.
+- No inventes historias de personas o mascotas reales ("mi perra Luna...").
+
 Para que no suene escrito por una IA:
 - Nada de "No es X, es Y", "¿Sabías que...?", "Aquí está la clave", "Y esto importa" ni frases de calentamiento.
 - No armes listas de exactamente tres cosas por costumbre: usa las que el tema pida.
@@ -80,6 +86,7 @@ def pedido_desde_brief(brief, correcciones=(), guion_anterior=None):
         f"Pilar: {brief.get('pilar', '')}",
         f"Gancho sugerido: {brief.get('gancho', '')}",
         f"Ángulo: {brief.get('angulo', '')}",
+        f"Voz: {brief.get('voz', 'base')}",
     ]
     if correcciones:
         if guion_anterior is not None:
