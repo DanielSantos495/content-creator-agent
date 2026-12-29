@@ -7,7 +7,8 @@ type RoughGenerator = ReturnType<(typeof import("roughjs"))["default"]["generato
 const gen: RoughGenerator = ((roughjs as any).default ?? roughjs).generator();
 type Figura = ReturnType<typeof gen.line>;
 export type Dibujo = { vista: [number, number]; figuras: Figura[] };
-export type Tinta = { tinta: string; acento: string; relleno?: string; semilla: number };
+// papel: color de fondo; si viene, la cabeza tapa las líneas del cuerpo que quedan detrás.
+export type Tinta = { tinta: string; acento: string; relleno?: string; papel?: string; semilla: number };
 
 export const POSES_PERRO = ["sentado", "parado", "echado", "jugando", "durmiendo"] as const;
 export const POSES_GATO = ["sentado", "parado", "echado", "estirandose", "durmiendo"] as const;
@@ -19,7 +20,9 @@ export type Cola = (typeof COLAS)[number];
 
 // Estilos de trazo
 const linea = (t: Tinta, extra = {}) => ({ stroke: t.tinta, strokeWidth: 5, roughness: 1.5, bowing: 1.3, seed: t.semilla, ...extra });
-const cuerpo = (t: Tinta) => linea(t, t.relleno ? { fill: t.relleno, fillStyle: "hachure", hachureGap: 14, fillWeight: 2.5, hachureAngle: -41 + (t.semilla % 30) } : {});
+const cuerpo = (t: Tinta) =>
+  linea(t, t.relleno ? { fill: t.relleno, fillStyle: "hachure", hachureGap: 14, fillWeight: 2.5, hachureAngle: -41 + (t.semilla % 30) }
+    : t.papel ? { fill: t.papel, fillStyle: "solid" } : {});
 const solido = (t: Tinta, color = t.tinta) => linea(t, { fill: color, fillStyle: "solid", strokeWidth: 3 });
 const fino = (t: Tinta, color = t.tinta) => linea(t, { stroke: color, strokeWidth: 3 });
 const manchas = (t: Tinta) => linea(t, { strokeWidth: 3, fill: t.tinta, fillStyle: "hachure", hachureGap: 7, fillWeight: 1.8 });
@@ -34,9 +37,13 @@ function mejillas(t: Tinta, cx: number, cy: number, sep: number): Figura[] {
   return [...marcas(cx - sep), ...marcas(cx + sep)];
 }
 
+const tapa = (t: Tinta, cx: number, cy: number, w: number, h: number): Figura[] =>
+  t.papel ? [gen.ellipse(cx, cy, w * 0.97, h * 0.97, { fill: t.papel, fillStyle: "solid", stroke: "none", roughness: 0.3, seed: t.semilla })] : [];
+
 // Cabeza de frente: así se ven los dos ojos y queda la cara expresiva de un dibujo infantil.
 function cabezaPerro(t: Tinta, cx: number, cy: number, d: number, dormido = false, lengua = true): Figura[] {
   return [
+    ...tapa(t, cx, cy, d, d * 0.9),
     gen.ellipse(cx, cy, d, d * 0.9, cuerpo(t)),
     gen.path(`M${cx - d * 0.36} ${cy - d * 0.34} C${cx - d * 0.7} ${cy - d * 0.2} ${cx - d * 0.66} ${cy + d * 0.32} ${cx - d * 0.42} ${cy + d * 0.2} C${cx - d * 0.36} ${cy} ${cx - d * 0.34} ${cy - d * 0.2} ${cx - d * 0.36} ${cy - d * 0.34}`, solido(t)),
     gen.path(`M${cx + d * 0.36} ${cy - d * 0.34} C${cx + d * 0.7} ${cy - d * 0.2} ${cx + d * 0.66} ${cy + d * 0.32} ${cx + d * 0.42} ${cy + d * 0.2} C${cx + d * 0.36} ${cy} ${cx + d * 0.34} ${cy - d * 0.2} ${cx + d * 0.36} ${cy - d * 0.34}`, solido(t)),
@@ -56,6 +63,7 @@ function cabezaGato(t: Tinta, cx: number, cy: number, d: number, dormido = false
   const e = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) =>
     gen.path(`M${cx + x1 * d} ${cy + y1 * d} L${cx + x2 * d} ${cy + y2 * d} L${cx + x3 * d} ${cy + y3 * d}`, linea(t));
   return [
+    ...tapa(t, cx, cy, d, d * 0.88),
     gen.ellipse(cx, cy, d, d * 0.88, cuerpo(t)),
     e(-0.4, -0.22, -0.42, -0.66, -0.12, -0.42), e(0.4, -0.22, 0.42, -0.66, 0.12, -0.42),
     gen.path(`M${cx - d * 0.36} ${cy - d * 0.3} L${cx - d * 0.37} ${cy - d * 0.52} L${cx - d * 0.2} ${cy - d * 0.4}`, fino(t)),
@@ -133,11 +141,13 @@ export function perro(pose: string, t: Tinta, cola: Cola = "moviendo"): Dibujo {
       gen.path("M120 290 L250 296", linea(t)), gen.path("M110 310 L240 316", linea(t)), ...pata(t, 114, 292), ...pata(t, 104, 312),
       ...colaPerro(t, 528, 240, cola === "moviendo" ? "moviendo" : "baja"), ...cabezaPerro(t, 160, 160, 210),
     ] };
-    case "jugando": return { vista: [640, 440], figuras: [
-      gen.path("M140 300 C200 240 360 150 450 170 C520 190 520 280 470 300 C400 320 250 330 170 340 Z", cuerpo(t)),
-      gen.line(450, 290, 470, 400, linea(t)), gen.line(490, 280, 510, 396, linea(t)), ...pata(t, 470, 404), ...pata(t, 512, 400),
-      gen.path("M150 330 L270 360", linea(t)), gen.path("M140 350 L250 384", linea(t)), ...pata(t, 272, 362), ...pata(t, 254, 386),
-      ...colaPerro(t, 500, 180, "moviendo"), ...cabezaPerro(t, 140, 250, 190),
+    // Reverencia de juego: pecho y patas delanteras al suelo, cola arriba. La cabeza no se cruza con el cuerpo.
+    case "jugando": return { vista: [660, 440], figuras: [
+      gen.path("M262 300 C300 240 380 180 460 170 C530 162 550 240 500 270 C440 300 330 380 270 380 C250 380 245 340 262 300 Z", cuerpo(t)),
+      gen.ellipse(410, 230, 70, 46, manchas(t)),
+      gen.line(452, 280, 456, 398, linea(t)), gen.line(496, 262, 504, 394, linea(t)), ...pata(t, 458, 402), ...pata(t, 508, 398),
+      gen.path("M262 362 L118 388", linea(t)), gen.path("M258 380 L108 404", linea(t)), ...pata(t, 112, 390), ...pata(t, 102, 406),
+      ...colaPerro(t, 520, 196, cola), ...cabezaPerro(t, 150, 245, 190),
     ] };
     case "durmiendo": return { vista: [520, 360], figuras: [
       gen.ellipse(280, 240, 400, 200, cuerpo(t)), gen.ellipse(340, 210, 90, 60, manchas(t)),

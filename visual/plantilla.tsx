@@ -33,11 +33,31 @@ function Escena({ animal, pedido, indice, alto, ancho, t, conSuelo = true }: {
   const poses = especie === "gato" ? POSES_GATO : POSES_PERRO;
   const pose = pedido?.pose && (poses as readonly string[]).includes(pedido.pose) ? pedido.pose : poses[indice % poses.length];
   const figura = especie === "gato" ? gato(pose, t, pedido?.cola ?? undefined) : perro(pose, t, pedido?.cola ?? undefined);
+  const encima = !!pedido?.objeto && ["cama", "cobija"].includes(pedido.objeto) && ["echado", "durmiendo"].includes(pose);
   const obj = pedido?.objeto ? objeto(pedido.objeto, { ...t, semilla: t.semilla + 3, relleno: undefined }) : null;
   const altoFigura = alto - (conSuelo ? 30 : 0);
   // El animal no puede pasar del ancho disponible, dejando lugar al objeto.
   const [w, h] = figura.vista;
-  const maxAncho = obj ? ancho * 0.66 : ancho;
+  const maxAncho = obj && !encima ? ancho * 0.66 : ancho;
+  if (encima && obj) {
+    // El animal acostado sobre la cama: la cama abajo, más ancha que él, y el animal hundido en ella.
+    const [bw, bh] = obj.vista;
+    const anchoAnimal = Math.min(maxAncho / 1.2, (altoFigura * 0.78 * w) / h);
+    const altoA = (anchoAnimal * h) / w;
+    const anchoCama = anchoAnimal * 1.25;
+    const altoCama = (anchoCama * bh) / bw;
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: ancho }}>
+        <div style={{ display: "flex", position: "relative", justifyContent: "center", alignItems: "flex-end", width: anchoCama, height: altoFigura }}>
+          <div style={{ display: "flex", position: "absolute", bottom: 0, left: 0 }}><Trazo dibujo={obj} ancho={anchoCama} /></div>
+          <div style={{ display: "flex", position: "absolute", bottom: altoCama * 0.42, left: (anchoCama - anchoAnimal) / 2 }}>
+            <Trazo dibujo={figura} alto={altoA} />
+          </div>
+        </div>
+        {conSuelo && <Trazo dibujo={suelo(t.tinta, Math.min(ancho, 760), t.semilla)} ancho={Math.min(ancho, 760)} />}
+      </div>
+    );
+  }
   const altoAnimal = Math.min(altoFigura, (maxAncho * h) / w);
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: ancho }}>
@@ -59,7 +79,7 @@ export function SlideVista({ slide, indice, total, animal, estilo }: {
   slide: Slide; indice: number; total: number; animal: Animal; estilo: Estilo;
 }) {
   const [papel, tinta, acento, marcador] = estilo.paleta;
-  const t: Tinta = { tinta, acento, semilla: 11 + indice * 7 };
+  const t: Tinta = { tinta, acento, papel, semilla: 11 + indice * 7 };
   const base = {
     display: "flex", flexDirection: "column" as const, position: "relative" as const, boxSizing: "border-box" as const,
     width: ANCHO, height: ALTO, padding: MARGEN, background: papel, color: tinta, fontFamily: "Nunito",
@@ -97,7 +117,7 @@ export function SlideVista({ slide, indice, total, animal, estilo }: {
         <Trazo dibujo={subrayado(marcador, 600, 5)} ancho={600} />
         <div style={{ display: "flex", marginTop: 28 }}><Texto color={papel} /></div>
         <div style={{ display: "flex", position: "absolute", right: 70, bottom: 70 }}>
-          <Escena animal={animal} pedido={slide.dibujo} indice={indice} alto={300} ancho={420} t={{ ...t, tinta: papel }} conSuelo={false} />
+          <Escena animal={animal} pedido={slide.dibujo} indice={indice} alto={300} ancho={420} t={{ ...t, tinta: papel, papel: tinta }} conSuelo={false} />
         </div>
         <div style={{ display: "flex", position: "absolute", left: MARGEN, bottom: 90 }}>
           <Trazo dibujo={huella({ ...t, acento: marcador })} ancho={90} />
