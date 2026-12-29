@@ -23,10 +23,19 @@ fuentes:
   palabras_clave: [ansiedad por separación, enriquecimiento ambiental, lenguaje corporal]
   rss: []
 formatos: [carrusel, reel_animado, post_unico]
+# Línea gráfica: lo fijo (tinta, letras, dibujos) da la identidad; cada post combina una paleta,
+# un papel y una composición distintos a los del post anterior para que el feed no se vea repetido.
 estilo_visual:
   plantilla: cuaderno
-  paleta: ["#FBF5E9", "#2A221C", "#E8743B", "#F4B23E"]  # papel, tinta, acento, marcador
   tipografia: Caveat (títulos a mano) y Nunito (texto)
+  tinta: "#2A221C"
+  paletas:
+    naranja: {papel: "#FBF5E9", acento: "#E8743B", marcador: "#F4B23E"}
+    menta: {papel: "#F2F5EC", acento: "#2F8F6F", marcador: "#F2C14E"}
+    cielo: {papel: "#F5F2EA", acento: "#3B72B8", marcador: "#F4A6A0"}
+    frambuesa: {papel: "#FBF1EC", acento: "#C8475E", marcador: "#8FCFBF"}
+  papeles: [liso, rayado, cuadriculado]
+  composiciones: [clasica, invertida, centro, nota]
 tono:
   base: "cercano y directo: de tú, frases cortas y consejos concretos, como un amigo de Colombia que sabe de perros y gatos"
   peludo_habla: "en uno de cada cuatro posts, más o menos (curiosidades, humor), narra el perro o el gato en primera persona, con humor y sin perder el dato útil"

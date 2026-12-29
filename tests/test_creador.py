@@ -180,3 +180,15 @@ def test_no_repite_la_misma_pose_en_slides_seguidos():
         s["dibujo"] = {"pose": "echado"}
     poses = [s.dibujo.pose for s in Guion.model_validate(datos).slides[1:4]]
     assert all(a != b for a, b in zip(poses, poses[1:]))
+
+
+def test_diseno_no_repite_nada_del_post_anterior():
+    from creador.diseno import elegir_diseno
+
+    estilo = NICHO["estilo_visual"]
+    anterior = elegir_diseno(estilo, semilla=1)
+    for semilla in range(30):
+        nuevo = elegir_diseno(estilo, anterior, semilla=semilla)
+        assert all(nuevo[k] != anterior[k] for k in anterior)
+        assert nuevo["paleta"] in estilo["paletas"]
+        anterior = nuevo

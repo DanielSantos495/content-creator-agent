@@ -198,6 +198,14 @@ class Base:
             " WHERE nicho = ? ORDER BY id DESC LIMIT ?", (nicho, limite)
         ).fetchall()]
 
+    def ultimo_diseno(self, nicho):
+        """Paleta, papel y composición del último post renderizado, para no repetirlos en el siguiente."""
+        f = self.con.execute(
+            "SELECT json_extract(guion, '$.diseno') FROM posts WHERE nicho = ? AND json_extract(guion, '$.diseno') IS NOT NULL"
+            " ORDER BY id DESC LIMIT 1", (nicho,)
+        ).fetchone()
+        return json.loads(f[0]) if f else None
+
     def listos_para_publicar(self, nicho):
         return [dict(f) for f in self.con.execute(
             "SELECT * FROM posts WHERE nicho = ? AND estado = 'aprobado'"

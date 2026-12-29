@@ -47,6 +47,12 @@ class Slide(BaseModel):
         return self
 
 
+class Diseno(BaseModel):
+    paleta: str
+    papel: Literal["liso", "rayado", "cuadriculado"]
+    composicion: Literal["clasica", "invertida", "centro", "nota"]
+
+
 class Guion(BaseModel):
     formato: Literal["carrusel", "post_unico"] = Field(
         default="carrusel", description="carrusel: de 5 a 8 slides. post_unico: un solo slide de tipo unico"
@@ -59,6 +65,7 @@ class Guion(BaseModel):
     datos_por_verificar: list[str] = Field(
         description="Afirmaciones sobre salud o comportamiento que una persona debe comprobar antes de publicar"
     )
+    diseno: Diseno | None = Field(default=None, description="Déjalo en null: lo asigna el sistema")
 
     @model_validator(mode="after")
     def _sin_poses_seguidas(self):

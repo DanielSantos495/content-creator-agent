@@ -4,8 +4,9 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from creador.diseno import elegir_diseno
 from creador.guion import crear_guion, pedido_desde_brief
-from creador.modelos import Guion
+from creador.modelos import Diseno, Guion
 from creador.render import renderizar
 
 from agente import estratega, investigador, revisor
@@ -95,6 +96,7 @@ def _producir(db, claude, nicho, post, salida, a, informe):
         informe.descartados.append(post["id"])
         return
 
+    guion.diseno = Diseno(**elegir_diseno(nicho["estilo_visual"], anterior=db.ultimo_diseno(post["nicho"])))
     carpeta = salida / f"post-{post['id']}"
     carpeta.mkdir(parents=True, exist_ok=True)
     (carpeta / "guion.json").write_text(guion.model_dump_json(indent=2), encoding="utf-8")

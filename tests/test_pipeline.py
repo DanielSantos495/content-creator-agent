@@ -270,3 +270,16 @@ def test_r2_error_de_credenciales(tmp_path):
     img.write_bytes(b"x")
     with pytest.raises(AlmacenamientoError, match="InvalidAccessKeyId"):
         R2(S3(), entorno).subir(img, "k")
+
+
+def test_cada_post_lleva_un_diseno_distinto_al_anterior(db, tmp_path):
+    anterior = {"paleta": "naranja", "papel": "liso", "composicion": "clasica"}
+    viejo = db.crear_post("p", brief())
+    db.actualizar(viejo, estado="publicado", guion={"diseno": anterior})
+    db.con.execute("UPDATE posts SET creado = '2026-01-01T00:00:00+00:00' WHERE id = ?", (viejo,))  # fue otro día
+    _, a = agentes([revision(5)], guion=CARRUSEL.model_copy(deep=True))
+    pipeline.diario(db, ClaudeNulo(), NICHO, "p", tmp_path, agentes=a)
+    nuevo = db.ultimo_diseno("p")
+    assert nuevo and all(nuevo[k] != anterior[k] for k in anterior)
+    guardado = json.loads((tmp_path / "post-2" / "guion.json").read_text(encoding="utf-8"))
+    assert guardado["diseno"] == nuevo
