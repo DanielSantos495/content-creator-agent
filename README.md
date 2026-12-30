@@ -4,8 +4,9 @@ Agente que crea y publica contenido en Instagram.
 
 - **Fase 0, `publicador/`:** publica una imagen por la API oficial (secciones 1 a 3).
 - **Fase 1, `creador/` y `visual/`:** convierte un tema en un carrusel o una imagen suelta, listo para revisar (sección 4).
-- **Fases 2 y 3, `agente/`:** Investigador, Estratega, Revisor, cola de aprobación y publicación diaria (secciones 5 y 7).
+- **Fases 2 y 3, `agente/`:** Investigador, Estratega, Revisor, cola de aprobación y publicación diaria (secciones 5 y 8).
 - **Fase 4, `agente/analista.py`:** métricas, motor de decisión (bandit) y aprendizajes (sección 6).
+- **Fase 5, `agente/alertas.py`:** alertas por Telegram y guardrails (sección 7).
 
 ## 1. Preparar la cuenta y el token (una sola vez)
 
@@ -117,6 +118,13 @@ Para la Fase 4 agrega también:
 0 8 * * 1  cd /ruta/content-creator-agent && .venv/bin/python -m agente aprender >> datos/aprender.log 2>&1
 ```
 
+Y las alertas (sección 7) después de preparar y de publicar:
+
+```
+30 6 * * *  cd /ruta/content-creator-agent && .venv/bin/python -m agente alertas >> datos/alertas.log 2>&1
+30 18 * * * cd /ruta/content-creator-agent && .venv/bin/python -m agente alertas >> datos/alertas.log 2>&1
+```
+
 ## 6. Ciclo de aprendizaje (Fase 4)
 
 1. **Medir** (`python -m agente medir`, a diario): guarda las métricas de cada post publicado a las 24, 72 y 168 horas (alcance, guardados, compartidos, likes, comentarios, vistas, seguidores ganados) y los seguidores de la cuenta. Necesita el permiso `instagram_manage_insights` en el token: si lo generaste solo con `instagram_basic` e `instagram_content_publish`, vuelve a generarlo con ese permiso agregado.
@@ -126,7 +134,18 @@ Para la Fase 4 agrega también:
 
 `python -m agente resultados` muestra el score de los últimos posts, el estado del bandit y los aprendizajes vigentes.
 
-## 7. Evals
+## 7. Alertas
+
+`python -m agente alertas` revisa la salud del agente y avisa de:
+
+- posts que esperan tu aprobación (urgente si llevan más de 20 horas), errores repetidos y publicaciones cortadas;
+- pausa activa, presupuesto de tokens por encima del 80% y días sin nada para publicar;
+- token de Instagram que dejó de funcionar;
+- score que bajó dos semanas seguidas (queda marcado en la base para que una futura publicación automática vuelva a pedir tu aprobación).
+
+Cada aviso se manda una sola vez por día. Para recibirlos en el celular, crea un bot con [@BotFather](https://t.me/BotFather), escríbele un mensaje, busca tu `chat_id` en `https://api.telegram.org/bot<TOKEN>/getUpdates` y llena `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` en `.env`. Sin esas variables, las alertas salen en pantalla.
+
+## 8. Evals
 
 Prueban cada agente con llamadas reales, así que cuestan dinero y piden confirmación:
 

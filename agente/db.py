@@ -140,6 +140,16 @@ class Base:
             "1" if activo else "0",
         )
 
+    def ajuste(self, clave):
+        fila = self.con.execute("SELECT valor FROM ajustes WHERE clave = ?", (clave,)).fetchone()
+        return fila["valor"] if fila else None
+
+    def guardar_ajuste(self, clave, valor):
+        self._ejecutar(
+            "INSERT INTO ajustes (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor",
+            clave, valor,
+        )
+
     # Uso de tokens
     def registrar_uso(self, agente, entrada, salida, busquedas=0):
         self._ejecutar(

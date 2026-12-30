@@ -213,6 +213,28 @@ def cmd_resultados(args):
     return 0
 
 
+def cmd_alertas(args):
+    from agente import alertas
+
+    db = _base(args)
+    presupuesto = int(os.environ.get("PRESUPUESTO_TOKENS_DIA", PRESUPUESTO_POR_DEFECTO))
+    ig = _instagram() if os.environ.get("IG_ACCESS_TOKEN") else None
+    todas = alertas.revisar(db, _nombre(args), presupuesto, ig)
+    nuevas = todas if args.todas else alertas.pendientes_de_enviar(db, todas)
+    if not nuevas:
+        print("Sin alertas nuevas.")
+        return 0
+    texto = alertas.formatear(nuevas, cargar_nicho(args.nicho).get("slug", _nombre(args)))
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if token and chat:
+        alertas.Telegram(token, chat).enviar(texto)
+        print(f"Enviadas {len(nuevas)} alertas por Telegram.")
+    else:
+        print(texto)
+    alertas.marcar_enviadas(db, nuevas)
+    return 1 if any(a.nivel == "urgente" for a in nuevas) else 0
+
+
 def cmd_probar_r2(args):
     """Sube la imagen de prueba y comprueba que la URL sea pública y válida para Instagram. No publica nada."""
     from agente.almacenamiento import R2
@@ -240,6 +262,8 @@ def cmd_estado(args):
     db = _base(args)
     nombre = _nombre(args)
     print(f"Publicación: {'EN PAUSA' if db.pausado() else 'activa'}")
+    if db.ajuste("score_en_caida") == "1":
+        print("Atención: el score bajó dos semanas seguidas (ver «resultados»).")
     print(f"Tokens usados hoy: {db.tokens_hoy():,}")
     print(f"Publicados hoy: {db.publicados_hoy(nombre)}")
     for estado in ("idea", "revisado", "aprobado", "publicado", "descartado", "error", "revisar_manual"):
@@ -281,6 +305,9 @@ def main(argv=None):
     sub.add_parser("medir", help="guarda las métricas de los posts a las 24, 72 y 168 h y los seguidores").set_defaults(func=cmd_medir)
     sub.add_parser("aprender", help="el Analista resume qué funciona y actualiza las hipótesis (semanal)").set_defaults(func=cmd_aprender)
     sub.add_parser("resultados", help="score de los últimos posts, bandit y aprendizajes").set_defaults(func=cmd_resultados)
+    p = sub.add_parser("alertas", help="revisa la salud del agente y avisa por Telegram (o en pantalla)")
+    p.add_argument("--todas", action="store_true", help="muestra también las alertas ya enviadas hoy")
+    p.set_defaults(func=cmd_alertas)
     sub.add_parser("probar-r2", help="sube una imagen de prueba a R2 y verifica la URL pública").set_defaults(func=cmd_probar_r2)
     sub.add_parser("pausa", help="interruptor de emergencia: detiene toda publicación").set_defaults(func=cmd_pausa)
     sub.add_parser("reanudar", help="vuelve a permitir publicar").set_defaults(func=cmd_reanudar)
@@ -290,11 +317,12 @@ def main(argv=None):
     load_dotenv(RAIZ / ".env")
     from agente.almacenamiento import AlmacenamientoError
     from agente.pipeline import ColaError
+    from agente.alertas import TelegramError
     from publicador.instagram import InstagramError
 
     try:
         return args.func(args)
-    except (ColaError, AlmacenamientoError, InstagramError) as e:
+    except (ColaError, AlmacenamientoError, InstagramError, TelegramError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
 
