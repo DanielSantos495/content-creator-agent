@@ -81,10 +81,11 @@ def diario(db, claude, nicho, nombre, salida, cantidad=None, agentes=None):
 
 def _producir(db, claude, nicho, post, salida, a, informe):
     brief = json.loads(post["brief"])
+    aprendizajes = db.aprendizajes(post["nicho"])
     correcciones, guion, revision = [], None, None
     for _ in range(MAX_REESCRITURAS + 1):
         claude.verificar_presupuesto()
-        guion = a["crear"](pedido_desde_brief(brief, correcciones, guion))
+        guion = a["crear"](pedido_desde_brief(brief, correcciones, guion, aprendizajes))
         if guion.formato != brief["formato"]:
             correcciones = [f"El formato debe ser {brief['formato']}."]
             continue
