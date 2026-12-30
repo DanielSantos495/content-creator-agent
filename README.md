@@ -4,7 +4,8 @@ Agente que crea y publica contenido en Instagram.
 
 - **Fase 0, `publicador/`:** publica una imagen por la API oficial (secciones 1 a 3).
 - **Fase 1, `creador/` y `visual/`:** convierte un tema en un carrusel o una imagen suelta, listo para revisar (sección 4).
-- **Fases 2 y 3, `agente/`:** Investigador, Estratega, Revisor, cola de aprobación y publicación diaria (secciones 5 y 6).
+- **Fases 2 y 3, `agente/`:** Investigador, Estratega, Revisor, cola de aprobación y publicación diaria (sección 5).
+- **Panel, `panel/`:** página local para aprobar, programar, medir y editar el nicho (sección 6).
 
 ## 1. Preparar la cuenta y el token (una sola vez)
 
@@ -109,7 +110,27 @@ Con cron, en hora de Colombia (`crontab -e`):
 
 Entre las 6:00 y las 18:00 revisas la cola y apruebas.
 
-## 6. Evals
+## 6. Panel de administración
+
+Una página local para manejar el agente sin la línea de comandos: aprobar o rechazar la cola, ver lo programado con la vista previa de cada post, medir resultados, ver lo que aporta el agente, editar el nicho (los prompts) y conectar las cuentas.
+
+```bash
+pip install -r requirements.txt
+cd panel/web && npm install && npm run build && cd ../..
+python -m panel            # abre http://127.0.0.1:8600 con datos/agente.db
+python -m panel --demo     # con datos simulados, para verlo antes de tener historia
+```
+
+- **Hoy:** lo que espera tu aprobación (aprobar para la próxima franja de las 18:00, otra hora o rechazar con motivo), la semana y alertas.
+- **Calendario:** mes o vista del perfil con lo programado arriba; cada post abre una vista previa como en Instagram (carrusel, caption cortado en 125 caracteres) con la revisión, la fuente y los resultados.
+- **Resultados:** alcance, guardados, compartidos y la tasa (guardados + compartidos) / alcance, por día, por post y por pilar, formato, voz, hora y paleta. Los grupos con menos de 3 posts se marcan como insuficientes.
+- **Agente:** embudo de idea a publicación, % publicado sin editar (meta 70%), puntajes del Revisor, tokens por agente, tus rechazos y lo que aprende el Analista.
+- **Nicho y prompts:** edita `nichos/peludos-es.yaml` (conserva sus comentarios) y muestra el prompt de sistema exacto que recibe cada agente.
+- **Conexiones:** token de Instagram, clave de Claude y R2 (se guardan en `.env`), prueba de conexión e interruptor de pausa.
+
+Solo escucha en 127.0.0.1: no lo expongas a internet, porque no tiene usuario ni contraseña. En `--demo` la base y el nicho son copias en `datos/`.
+
+## 7. Evals
 
 Prueban cada agente con llamadas reales, así que cuestan dinero y piden confirmación:
 

@@ -1,0 +1,8 @@
+{"formato":"carrusel","animal":"perro","slides":[
+{"tipo":"portada","titulo":"Cortar las uñas sin pelear","texto":"Pasos cortos, mucha paciencia","dibujo":{"pose":"sentado"}},
+{"tipo":"contenido","titulo":"Primero, que se acostumbre a la mano","texto":"Toca sus patas en momentos tranquilos y dale un premio. Repite varios días antes de sacar el cortaúñas.","dibujo":{"pose":"echado","objeto":"premio"}},
+{"tipo":"contenido","titulo":"Muéstrale el cortaúñas sin usarlo","texto":"Déjalo olerlo y prémialo. Que el objeto signifique algo bueno antes del primer corte.","dibujo":{"pose":"olfateando"}},
+{"tipo":"contenido","titulo":"Corta poquito y solo la punta","texto":"Dentro de la uña hay una parte con sangre. Si no la ves bien o tienes dudas, pide en la veterinaria que te enseñen.","dibujo":{"pose":"parado","cola":"moviendo"}},
+{"tipo":"contenido","titulo":"Una o dos uñas por día está bien","texto":"No hace falta terminar todo de una vez. Para antes de que se ponga tenso y cierra con un juego.","dibujo":{"pose":"jugando","objeto":"pelota"}},
+{"tipo":"cierre","titulo":"¿Tu perro se deja?","texto":"Compártelo con alguien que tenga perro o gato.","dibujo":{"pose":"durmiendo","objeto":"cama"}}],
+"caption":"Si cortar las uñas termina en persecución por toda la casa, el problema casi nunca es el cortaúñas.\n\nIr despacio y premiar cada paso ayuda a que el momento deje de ser una pelea.","hashtags":["#perros","#perroscolombia","#cuidadodeperros"],"texto_alternativo":"Carrusel ilustrado con pasos para cortar las uñas a un perro.","datos_por_verificar":["La uña del perro tiene una zona con vasos sanguíneos"]}
