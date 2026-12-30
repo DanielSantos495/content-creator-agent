@@ -22,7 +22,8 @@ def senal(url="https://reddit.com/r/dogs/comments/1", pilar=PILAR):
 
 
 def brief(**extra):
-    return {"tema": "Juegos para gatos", "pilar": PILAR, "formato": "carrusel", "gancho": "g", "angulo": "a", "voz": "base", **extra}
+    return {"tema": "Juegos para gatos", "pilar": PILAR, "formato": "carrusel", "gancho": "g", "angulo": "a", "voz": "base",
+            "tipo_gancho": "lista", **extra}
 
 
 @pytest.fixture
@@ -194,11 +195,11 @@ def test_leer_rss(monkeypatch):
 
 def test_estratega_limpia_briefs():
     plan = {"briefs": [
-        {**brief(), "senal_id": 99, "justificacion": "j"},
-        {**brief(pilar="inventado"), "senal_id": None, "justificacion": "j"},
+        {**brief(), "senal_id": 99, "hipotesis_id": 7, "justificacion": "j"},
+        {**brief(pilar="inventado"), "senal_id": None, "hipotesis_id": None, "justificacion": "j"},
     ]}
     briefs = estratega.planear(ClaudeFijo(plan), NICHO, [{"id": 1, **senal()}], [], cantidad=2)
-    assert len(briefs) == 1 and briefs[0]["senal_id"] is None
+    assert len(briefs) == 1 and briefs[0]["senal_id"] is None and briefs[0]["hipotesis_id"] is None
 
 
 def revision(puntaje=5, veredicto="confirmado", correcciones=()):

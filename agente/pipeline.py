@@ -9,7 +9,7 @@ from creador.guion import crear_guion, pedido_desde_brief
 from creador.modelos import Diseno, Guion
 from creador.render import renderizar
 
-from agente import estratega, investigador, revisor
+from agente import analista, estratega, investigador, revisor
 from agente.db import ahora, inicio_del_dia_local, iso
 from agente.llm import PresupuestoAgotado
 
@@ -58,7 +58,12 @@ def diario(db, claude, nicho, nombre, salida, cantidad=None, agentes=None):
     if faltan > 0:
         # Con pocas señales el Estratega puede proponer temas evergreen (lo dice su prompt).
         senales = db.senales_sin_usar(nombre)
-        for brief in a["planear"](claude, nicho, senales, db.historial(nombre), faltan):
+        contexto = {
+            "brazos": analista.elegir_brazos(db, nicho, nombre, faltan),
+            "aprendizajes": db.aprendizajes(nombre),
+            "hipotesis": db.hipotesis(nombre),
+        }
+        for brief in a["planear"](claude, nicho, senales, db.historial(nombre), faltan, contexto):
             db.crear_post(nombre, brief, brief.get("senal_id"))
 
     for post in db.posts(nombre, ["idea"]):

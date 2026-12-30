@@ -43,7 +43,7 @@ def agentes(revisiones, guion=CARRUSEL, briefs=None, investigar=None):
 
     return pedidos, {
         "investigar": investigar or (lambda claude, nicho: [senal()]),
-        "planear": lambda claude, nicho, senales, historial, n: (briefs or [brief(senal_id=senales[0]["id"] if senales else None)])[:n],
+        "planear": lambda claude, nicho, senales, historial, n, contexto=None: (briefs or [brief(senal_id=senales[0]["id"] if senales else None)])[:n],
         "crear": crear,
         "revisar": lambda claude, nicho, g: revisiones.pop(0),
         "renderizar": renderizar_falso,

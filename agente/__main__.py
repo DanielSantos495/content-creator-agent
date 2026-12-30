@@ -135,14 +135,10 @@ def cmd_rehacer(args):
 def cmd_publicar(args):
     from agente.almacenamiento import R2
     from agente.pipeline import publicar
-    from publicador.instagram import Instagram
 
-    token = os.environ.get("IG_ACCESS_TOKEN")
-    if not token:
-        raise SystemExit("Falta IG_ACCESS_TOKEN en .env.")
     db = _base(args)
     hechos = publicar(
-        db, _nombre(args), Instagram(token), R2(),
+        db, _nombre(args), _instagram(), R2(),
         int(os.environ.get("MAX_POSTS_DIA", MAX_POSTS_DIA_POR_DEFECTO)),
     )
     for i, enlace in hechos:
@@ -153,6 +149,68 @@ def cmd_publicar(args):
     for p in pendientes:
         print(f"Revisa a mano el post {p['id']}: la publicación se cortó y no se sabe si salió.", file=sys.stderr)
     return 1 if pendientes else 0
+
+
+def _instagram():
+    from publicador.instagram import Instagram
+
+    token = os.environ.get("IG_ACCESS_TOKEN")
+    if not token:
+        raise SystemExit("Falta IG_ACCESS_TOKEN en .env.")
+    return Instagram(token)
+
+
+def cmd_medir(args):
+    from agente import analista
+
+    db = _base(args)
+    ig = _instagram()
+    hechos = analista.medir(db, ig, _nombre(args))
+    for post_id, horas in hechos:
+        print(f"Post {post_id}: métricas a las {horas} h guardadas.")
+    cuenta = analista.foto_de_cuenta(db, ig, _nombre(args))
+    print(f"{len(hechos)} mediciones nuevas. Seguidores: {cuenta.get('followers_count')}.")
+    return 0
+
+
+def cmd_aprender(args):
+    from agente import analista
+
+    db = _base(args)
+    aprendizajes, decisiones, nuevas = analista.aprender(_claude(db), db, cargar_nicho(args.nicho), _nombre(args))
+    if not aprendizajes and not nuevas:
+        print("Todavía no hay posts medidos a las 72 h.")
+        return 0
+    print("Aprendizajes vigentes:")
+    for a in aprendizajes:
+        print(f"  - {a}")
+    for d in decisiones:
+        print(f"Hipótesis {d.id}: {d.estado}. {d.evidencia}")
+    for n in nuevas:
+        print(f"Hipótesis nueva ({n.variable}): {n.enunciado}")
+    return 0
+
+
+def cmd_resultados(args):
+    from agente import analista
+
+    db = _base(args)
+    nombre = _nombre(args)
+    posts = db.publicados_con_metricas(nombre, analista.HORAS_SCORE)
+    if not posts:
+        print("Todavía no hay posts medidos a las 72 h.")
+        return 0
+    for p in posts[-15:]:
+        m = p["metricas"]
+        print(f"{p['id']:>4}  score {m.get('score') or 0:.4f}  alcance {m.get('reach', 0):>6}  "
+              f"guardados {m.get('saved', 0):>4}  compartidos {m.get('shares', 0):>4}  {p['tema']}")
+    tabla, mediana = analista.estadisticas(db, nombre)
+    print(f"\nMediana del score a 72 h: {mediana:.4f}")
+    for dimension, filas in tabla.items():
+        print(f"{dimension}: " + ", ".join(f"{k} {e}/{e + f}" for k, (e, f) in filas.items()))
+    for a in db.aprendizajes(nombre):
+        print(f"- {a}")
+    return 0
 
 
 def cmd_probar_r2(args):
@@ -220,6 +278,9 @@ def main(argv=None):
     p.add_argument("id", type=int)
     p.set_defaults(func=cmd_rehacer)
     sub.add_parser("publicar", help="publica los aprobados cuya hora llegó").set_defaults(func=cmd_publicar)
+    sub.add_parser("medir", help="guarda las métricas de los posts a las 24, 72 y 168 h y los seguidores").set_defaults(func=cmd_medir)
+    sub.add_parser("aprender", help="el Analista resume qué funciona y actualiza las hipótesis (semanal)").set_defaults(func=cmd_aprender)
+    sub.add_parser("resultados", help="score de los últimos posts, bandit y aprendizajes").set_defaults(func=cmd_resultados)
     sub.add_parser("probar-r2", help="sube una imagen de prueba a R2 y verifica la URL pública").set_defaults(func=cmd_probar_r2)
     sub.add_parser("pausa", help="interruptor de emergencia: detiene toda publicación").set_defaults(func=cmd_pausa)
     sub.add_parser("reanudar", help="vuelve a permitir publicar").set_defaults(func=cmd_reanudar)

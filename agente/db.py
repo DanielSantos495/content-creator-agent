@@ -83,6 +83,16 @@ CREATE TABLE IF NOT EXISTS learnings (
     vigente INTEGER NOT NULL DEFAULT 1,
     creado TEXT NOT NULL
 );
+-- Una foto diaria de la cuenta (seguidores, publicaciones) para ver la tendencia en el panel.
+CREATE TABLE IF NOT EXISTS cuenta (
+    id INTEGER PRIMARY KEY,
+    nicho TEXT NOT NULL,
+    fecha TEXT NOT NULL,
+    seguidores INTEGER,
+    publicaciones INTEGER,
+    datos TEXT NOT NULL,
+    UNIQUE (nicho, fecha)
+);
 """
 
 
@@ -172,10 +182,10 @@ class Base:
     def crear_post(self, nicho, brief, senal_id=None):
         momento = iso(ahora())
         cur = self._ejecutar(
-            "INSERT INTO posts (nicho, estado, tema, formato, pilar, gancho, brief, senal_id, creado, actualizado)"
-            " VALUES (?, 'idea', ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO posts (nicho, estado, tema, formato, pilar, gancho, brief, senal_id, hipotesis_id, creado, actualizado)"
+            " VALUES (?, 'idea', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             nicho, brief["tema"], brief["formato"], brief.get("pilar"), brief.get("gancho"),
-            json.dumps(brief, ensure_ascii=False), senal_id, momento, momento,
+            json.dumps(brief, ensure_ascii=False), senal_id, brief.get("hipotesis_id"), momento, momento,
         )
         if senal_id:
             self._ejecutar("UPDATE signals SET usada = 1 WHERE id = ?", senal_id)
@@ -203,7 +213,8 @@ class Base:
     def historial(self, nicho, limite=30):
         """Últimos posts que pasaron de idea, para que el Estratega no repita temas."""
         return [dict(f) for f in self.con.execute(
-            "SELECT id, tema, formato, pilar, gancho, json_extract(brief, '$.voz') AS voz, estado, motivo_rechazo FROM posts"
+            "SELECT id, tema, formato, pilar, gancho, json_extract(brief, '$.voz') AS voz,"
+            " json_extract(brief, '$.tipo_gancho') AS tipo_gancho, estado, motivo_rechazo FROM posts"
             " WHERE nicho = ? ORDER BY id DESC LIMIT ?", (nicho, limite)
         ).fetchall()]
 
@@ -233,3 +244,61 @@ class Base:
         return self.con.execute(
             "SELECT COUNT(*) AS n FROM posts WHERE nicho = ? AND publicado >= ?", (nicho, inicio_del_dia_local())
         ).fetchone()["n"]
+
+    # Fase 4: métricas, hipótesis y aprendizajes
+    def guardar_metrica(self, post_id, horas, datos):
+        self._ejecutar(
+            "INSERT INTO metrics (post_id, horas_desde_publicacion, datos, creado) VALUES (?, ?, ?, ?)",
+            post_id, horas, json.dumps(datos, ensure_ascii=False), iso(ahora()),
+        )
+
+    def horas_medidas(self, post_id):
+        return {f[0] for f in self.con.execute(
+            "SELECT horas_desde_publicacion FROM metrics WHERE post_id = ?", (post_id,)
+        ).fetchall()}
+
+    def publicados_con_metricas(self, nicho, horas):
+        """Posts publicados con su medición a esas horas (datos ya decodificados), del más viejo al más nuevo."""
+        filas = self.con.execute(
+            "SELECT p.*, m.datos AS metricas FROM posts p JOIN metrics m ON m.post_id = p.id"
+            " WHERE p.nicho = ? AND p.estado = 'publicado' AND m.horas_desde_publicacion = ?"
+            " ORDER BY p.publicado", (nicho, horas),
+        ).fetchall()
+        return [{**dict(f), "metricas": json.loads(f["metricas"]), "brief": json.loads(f["brief"])} for f in filas]
+
+    def guardar_cuenta(self, nicho, fecha, seguidores, publicaciones, datos):
+        self._ejecutar(
+            "INSERT INTO cuenta (nicho, fecha, seguidores, publicaciones, datos) VALUES (?, ?, ?, ?, ?)"
+            " ON CONFLICT(nicho, fecha) DO UPDATE SET seguidores = excluded.seguidores,"
+            " publicaciones = excluded.publicaciones, datos = excluded.datos",
+            nicho, fecha, seguidores, publicaciones, json.dumps(datos, ensure_ascii=False),
+        )
+
+    def aprendizajes(self, nicho):
+        return [f["texto"] for f in self.con.execute(
+            "SELECT texto FROM learnings WHERE nicho = ? AND vigente = 1 ORDER BY id", (nicho,)
+        ).fetchall()]
+
+    def reemplazar_aprendizajes(self, nicho, textos):
+        """Los aprendizajes viejos quedan como historia (vigente = 0); los nuevos son los que se usan."""
+        momento = iso(ahora())
+        with self.con:
+            self.con.execute("UPDATE learnings SET vigente = 0 WHERE nicho = ?", (nicho,))
+            self.con.executemany(
+                "INSERT INTO learnings (nicho, texto, creado) VALUES (?, ?, ?)", [(nicho, t, momento) for t in textos]
+            )
+
+    def hipotesis(self, nicho, estados=("abierta",)):
+        marcas = ",".join("?" * len(estados))
+        return [dict(f) for f in self.con.execute(
+            f"SELECT * FROM hypotheses WHERE nicho = ? AND estado IN ({marcas}) ORDER BY id", (nicho, *estados)
+        ).fetchall()]
+
+    def crear_hipotesis(self, nicho, enunciado, variable):
+        return self._ejecutar(
+            "INSERT INTO hypotheses (nicho, enunciado, variable, creado) VALUES (?, ?, ?, ?)",
+            nicho, enunciado, variable, iso(ahora()),
+        ).lastrowid
+
+    def actualizar_hipotesis(self, hipotesis_id, estado, evidencia):
+        self._ejecutar("UPDATE hypotheses SET estado = ?, evidencia = ? WHERE id = ?", estado, evidencia, hipotesis_id)

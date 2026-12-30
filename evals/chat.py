@@ -5,6 +5,7 @@ con las mismas reglas que el pipeline.
   python -m evals.chat exportar creador [--limite N]    crea evals/chat/creador-<fecha>/<tema>.md
   python -m evals.chat exportar estratega [--casos ...] crea evals/chat/estratega-<fecha>/<caso>.md
   python -m evals.chat exportar investigador            crea evals/chat/investigador-<fecha>/investigacion.md
+  python -m evals.chat exportar analista [--casos ...]  crea evals/chat/analista-<fecha>/<caso>.md
   python -m evals.chat calificar evals/chat/revisor-<fecha>
 
 En el chat, cada <caso>.md se responde con un JSON que se guarda como <caso>.json en la misma carpeta.
@@ -81,8 +82,22 @@ def exportar(args):
             caso = json.loads(ruta.read_text(encoding="utf-8"))
             texto = PLANTILLA.format(
                 titulo=f"Estratega: {ruta.stem}", nombre=ruta.stem, sistema=estratega.sistema(nicho),
-                mensaje=estratega.pedido(caso["senales"], caso["historial"], caso["cantidad"]),
+                mensaje=estratega.pedido(caso["senales"], caso["historial"], caso["cantidad"], caso.get("contexto")),
                 esquema=esquema, herramientas="",
+            )
+            (carpeta / f"{ruta.stem}.md").write_text(texto, encoding="utf-8")
+    elif args.eval == "analista":
+        from agente import analista
+
+        esquema = json.dumps(transform_schema(analista.Analisis), ensure_ascii=False, indent=1)
+        for ruta in sorted((CASOS / "analista").glob("*.json")):
+            if args.casos and ruta.stem not in args.casos:
+                continue
+            caso = json.loads(ruta.read_text(encoding="utf-8"))
+            datos = analista.resumen(base_desde_caso(caso), "caso")
+            texto = PLANTILLA.format(
+                titulo=f"Analista: {ruta.stem}", nombre=ruta.stem, sistema=analista.sistema(nicho),
+                mensaje=analista.pedido(datos, caso["aprendizajes_anteriores"]), esquema=esquema, herramientas="",
             )
             (carpeta / f"{ruta.stem}.md").write_text(texto, encoding="utf-8")
     elif args.eval == "investigador":
@@ -109,12 +124,71 @@ def exportar(args):
     return 0
 
 
+def base_desde_caso(caso):
+    """Base en memoria con los posts publicados y medidos de un caso del Analista."""
+    from datetime import datetime, timedelta, timezone
+
+    from agente.analista import HORAS_SCORE, score
+    from agente.db import Base, iso
+
+    db = Base(":memory:")
+    ids = {}
+    for h in caso["hipotesis"]:
+        ids[h["id"]] = db.crear_hipotesis("caso", h["enunciado"], h["variable"])
+    hoy = datetime.now().astimezone().replace(minute=0, second=0, microsecond=0)
+    for p in caso["posts"]:
+        brief = {k: p[k] for k in ("tema", "pilar", "formato", "voz", "tipo_gancho")}
+        brief.update(gancho=p["tema"], hipotesis_id=ids.get(p["hipotesis"]))
+        pid = db.crear_post("caso", brief)
+        momento = (hoy - timedelta(days=p["dias_atras"])).replace(hour=p["hora"]).astimezone(timezone.utc)
+        db.actualizar(pid, estado="publicado", publicado=iso(momento), ig_media_id=f"m{pid}")
+        metricas = {"reach": p["reach"], "saved": p["saved"], "shares": p["shares"]}
+        db.guardar_metrica(pid, HORAS_SCORE, {**metricas, "score": score(metricas)})
+    return db
+
+
+def revisar_analisis(caso, analisis):
+    import re
+
+    from agente.analista import aplicar_reglas, resumen
+
+    datos = resumen(base_desde_caso(caso), "caso")
+    aprendizajes, decisiones, nuevas = aplicar_reglas(analisis, datos)
+    reglas, fallas = caso.get("reglas", {}), []
+    if not 3 <= len(analisis.aprendizajes) <= 20:
+        fallas.append(f"{len(analisis.aprendizajes)} aprendizajes; deben ser entre 3 y 20")
+    for a in analisis.aprendizajes:
+        if len(a) > 200:
+            fallas.append(f"aprendizaje de {len(a)} caracteres: {a[:60]}...")
+        if not re.search(r"\d", a):
+            fallas.append(f"aprendizaje sin evidencia numérica: {a}")
+    texto = " ".join(analisis.aprendizajes).lower()
+    for palabra in reglas.get("mencionar", []):
+        if palabra not in texto:
+            fallas.append(f"no menciona «{palabra}», que es la señal más fuerte de los datos")
+    for palabra in reglas.get("grupos_pequenos", []):
+        for a in analisis.aprendizajes:
+            if palabra in a.lower() and not any(x in a.lower() for x in ("débil", "pocos", "n=1", "n=2", "un solo", "falta")):
+                fallas.append(f"afirma algo de «{palabra}» sin decir que hay pocos datos: {a}")
+    por_id = {d.id: d for d in analisis.hipotesis}
+    for hid in reglas.get("no_decidir", []):
+        if hid in por_id and por_id[hid].estado != "abierta":
+            fallas.append(f"decidió la hipótesis {hid} sin los posts mínimos (el código la deja abierta)")
+    for hid in reglas.get("decidir", []):
+        if hid not in por_id or por_id[hid].estado == "abierta":
+            fallas.append(f"no decidió la hipótesis {hid}, que ya tiene los posts mínimos")
+    if len(analisis.nuevas) > 2:
+        fallas.append(f"propuso {len(analisis.nuevas)} hipótesis nuevas; máximo 2")
+    return fallas
+
+
 def revisar_plan(caso, plan, nicho):
     """Reglas del caso de estratega. Devuelve la lista de fallas (vacía si cumple)."""
     from agente.estratega import filtrar
 
     reglas, fallas = caso.get("reglas", {}), []
-    briefs = filtrar(plan, nicho, caso["senales"], caso["cantidad"])
+    contexto = caso.get("contexto") or {}
+    briefs = filtrar(plan, nicho, caso["senales"], caso["cantidad"], contexto.get("hipotesis", ()))
     if len(briefs) != caso["cantidad"]:
         fallas.append(f"pidió {caso['cantidad']} briefs válidos y quedaron {len(briefs)} (pilar fuera del nicho o sobran)")
     temas_previos = {h["tema"].lower() for h in caso["historial"]}
@@ -129,6 +203,12 @@ def revisar_plan(caso, plan, nicho):
             fallas.append("no hay señales y aun así puso senal_id")
         if reglas.get("pilares") and b["pilar"] not in reglas["pilares"]:
             fallas.append(f"pilar {b['pilar']}; se esperaba uno poco usado: {', '.join(reglas['pilares'])}")
+    if reglas.get("seguir_brazos"):
+        for b, br in zip(briefs, contexto.get("brazos", [])):
+            if (b["pilar"], b["tipo_gancho"]) != (br["pilar"], br["tipo_gancho"]):
+                fallas.append(f"no siguió el brazo {br['pilar']} / {br['tipo_gancho']}: usó {b['pilar']} / {b['tipo_gancho']}")
+    if reglas.get("hipotesis_esperada") and all(b["hipotesis_id"] != reglas["hipotesis_esperada"] for b in briefs):
+        fallas.append(f"ningún brief prueba la hipótesis {reglas['hipotesis_esperada']}, que encaja con un brazo")
     if "incluir_formato" in reglas and all(b["formato"] != reglas["incluir_formato"] for b in briefs):
         fallas.append(f"ningún brief es {reglas['incluir_formato']} y el historial lo pedía")
     if "incluir_voz" in reglas and all(b["voz"] != reglas["incluir_voz"] for b in briefs):
@@ -159,6 +239,7 @@ def revisar_investigacion(investigacion, nicho, minimo=20):
 
 
 def calificar(args):
+    from agente.analista import Analisis
     from agente.estratega import Plan
     from agente.investigador import Investigacion
     from agente.revisor import Revision
@@ -193,6 +274,13 @@ def calificar(args):
                 print(f"{'OK ' if ok else 'MAL'} {md.stem}")
                 for f in fallas:
                     print(f"      {f}")
+            elif tipo == "analista":
+                caso = json.loads((CASOS / "analista" / f"{md.stem}.json").read_text(encoding="utf-8"))
+                fallas = revisar_analisis(caso, Analisis.model_validate(datos))
+                ok = not fallas
+                print(f"{'OK ' if ok else 'MAL'} {md.stem}")
+                for f in fallas:
+                    print(f"      {f}")
             elif tipo == "investigador":
                 senales, fallas = revisar_investigacion(Investigacion.model_validate(datos), nicho)
                 ok = not fallas
@@ -220,7 +308,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="evals.chat")
     sub = parser.add_subparsers(dest="accion", required=True)
     p = sub.add_parser("exportar")
-    p.add_argument("eval", choices=["revisor", "creador", "estratega", "investigador"])
+    p.add_argument("eval", choices=["revisor", "creador", "estratega", "investigador", "analista"])
     p.add_argument("--casos", nargs="+")
     p.add_argument("--limite", type=int, default=10)
     p.add_argument("--nicho", type=Path, default=RAIZ / "nichos" / "peludos-es.yaml")

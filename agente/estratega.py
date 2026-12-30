@@ -24,7 +24,15 @@ un dato curioso o una pregunta. Aproximadamente uno de cada cuatro posts debe se
 - Voz "peludo" (narra el animal en primera persona) en uno de cada cuatro posts, más o menos, sobre todo en \
 curiosidades y temas con humor. El resto, voz "base".
 - El bloque <ritmo> ya trae contados los formatos, voces y pilares recientes: síguelo.
-- El gancho es la frase de portada: concreta, sin clickbait, entendible en dos segundos."""
+- El gancho es la frase de portada: concreta, sin clickbait, entendible en dos segundos.
+- Si llegan <brazos>, cada post usa el pilar y el tipo de gancho de un brazo distinto, en ese orden: los elige \
+un motor estadístico para aprender qué funciona. Tú eliges el mejor tema dentro de ese brazo con las señales; \
+si ninguna encaja, propón un tema evergreen de ese pilar.
+- Tipos de gancho: pregunta ("¿Tu gato te ignora?"), lista ("4 juegos para..."), dato_curioso ("Amasar es un \
+recuerdo de cachorro"), error_comun ("El error al bañar a tu perro"), como_saber ("Cómo saber si tiene frío").
+- Lee los <aprendizajes>: son resultados reales de la cuenta. Aplícalos al elegir tema, ángulo y gancho.
+- Si una <hipotesis> abierta se puede probar con el brazo, pon su id en hipotesis_id y diseña el post para \
+probarla. Si no, deja null."""
 
 
 class Brief(BaseModel):
@@ -33,8 +41,10 @@ class Brief(BaseModel):
     formato: Literal["carrusel", "post_unico"]
     gancho: str = Field(description="Frase de portada, máximo 50 caracteres")
     angulo: str = Field(description="Qué hace distinto este post y qué se lleva quien lo lee")
+    tipo_gancho: Literal["pregunta", "lista", "dato_curioso", "error_comun", "como_saber"]
     voz: Literal["base", "peludo"] = Field(description="base: tono cercano del nicho. peludo: narra el animal")
     senal_id: int | None = Field(description="ID de la señal en la que se basa, o null")
+    hipotesis_id: int | None = Field(description="ID de la hipótesis abierta que prueba este post, o null")
     justificacion: str = Field(description="Por qué este tema hoy, en una frase")
 
 
@@ -69,7 +79,7 @@ def ritmo(historial):
     return "\n".join(lineas)
 
 
-def pedido(senales, historial, cantidad):
+def pedido(senales, historial, cantidad, contexto=None):
     resumen_senales = [
         {k: s.get(k) for k in ("id", "tema", "resumen", "evidencia", "traccion", "pilar", "fuente")} for s in senales
     ]
@@ -78,28 +88,46 @@ def pedido(senales, historial, cantidad):
         f"<senales>\n{json.dumps(resumen_senales, ensure_ascii=False, indent=1)}\n</senales>\n\n"
         f"<historial>\n{json.dumps(historial, ensure_ascii=False, indent=1)}\n</historial>\n\n"
         f"<ritmo>\n{ritmo(historial)}\n</ritmo>"
-    )
+    ) + bloques_de_aprendizaje(contexto or {})
 
 
-def filtrar(plan, nicho, senales, cantidad):
-    """Deja solo briefs con un pilar del nicho; una señal que no existe se cambia por null."""
+def bloques_de_aprendizaje(contexto):
+    """Lo que viene del Analista: brazos del bandit, aprendizajes e hipótesis abiertas."""
+    texto = ""
+    if contexto.get("brazos"):
+        texto += f"\n\n<brazos>\n{json.dumps(contexto['brazos'], ensure_ascii=False, indent=1)}\n</brazos>"
+    if contexto.get("aprendizajes"):
+        texto += "\n\n<aprendizajes>\n" + "\n".join(f"- {a}" for a in contexto["aprendizajes"]) + "\n</aprendizajes>"
+    if contexto.get("hipotesis"):
+        hip = [{k: h[k] for k in ("id", "enunciado", "variable")} for h in contexto["hipotesis"]]
+        texto += f"\n\n<hipotesis>\n{json.dumps(hip, ensure_ascii=False, indent=1)}\n</hipotesis>"
+    return texto
+
+
+def filtrar(plan, nicho, senales, cantidad, hipotesis=()):
+    """Deja solo briefs con un pilar del nicho; una señal o hipótesis que no existe se cambia por null."""
     ids = {s["id"] for s in senales}
+    abiertas = {h["id"] for h in hipotesis}
     briefs = []
     for b in plan.briefs[:cantidad]:
         if b.pilar not in nicho["pilares"]:
             continue
         if b.senal_id not in ids:
             b.senal_id = None
+        if b.hipotesis_id not in abiertas:
+            b.hipotesis_id = None
         briefs.append(b.model_dump())
     return briefs
 
 
-def planear(claude, nicho, senales, historial, cantidad=1):
+def planear(claude, nicho, senales, historial, cantidad=1, contexto=None):
+    """contexto (opcional) trae del Analista: brazos, aprendizajes e hipotesis."""
+    contexto = contexto or {}
     respuesta = claude.crear(
         "estratega",
         max_tokens=16000,
         system=sistema(nicho),
-        messages=[{"role": "user", "content": pedido(senales, historial, cantidad)}],
+        messages=[{"role": "user", "content": pedido(senales, historial, cantidad, contexto)}],
         output_config={"format": formato_json(Plan)},
     )
-    return filtrar(json_final(respuesta, Plan), nicho, senales, cantidad)
+    return filtrar(json_final(respuesta, Plan), nicho, senales, cantidad, contexto.get("hipotesis", ()))

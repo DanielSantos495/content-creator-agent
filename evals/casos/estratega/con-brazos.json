@@ -1,0 +1,132 @@
+{
+ "descripcion": "Con brazos del bandit, aprendizajes e hipótesis: cada brief sigue su brazo en orden y el de orden prueba la hipótesis 5.",
+ "cantidad": 2,
+ "senales": [
+  {
+   "id": 31,
+   "tema": "Por qué los gatos duermen tanto",
+   "resumen": "Pregunta frecuente de dueños primerizos.",
+   "evidencia": "r/CatAdvice, varios hilos al mes",
+   "pilar": "curiosidades de perros y gatos",
+   "fuente": "reddit"
+  },
+  {
+   "id": 32,
+   "tema": "Cómo enseñar a tu perro a soltar un juguete",
+   "resumen": "Dueños piden pasos para el 'suelta' sin pelear.",
+   "evidencia": "r/DogTraining, 700 votos",
+   "pilar": "comportamiento y lenguaje corporal",
+   "fuente": "reddit"
+  },
+  {
+   "id": 33,
+   "tema": "Por qué el perro da vueltas antes de acostarse",
+   "resumen": "Curiosidad viral con explicación de comportamiento heredado.",
+   "evidencia": "Video viral y artículo reciente",
+   "pilar": "curiosidades de perros y gatos",
+   "fuente": "web"
+  },
+  {
+   "id": 34,
+   "tema": "Cómo organizar las cosas del perro en un apartamento",
+   "resumen": "Fotos de rincones para correas, juguetes y comida.",
+   "evidencia": "Publicaciones con muchos guardados",
+   "pilar": "orden y accesorios del hogar con mascotas",
+   "fuente": "web"
+  }
+ ],
+ "historial": [
+  {
+   "id": 66,
+   "tema": "Señales de estrés en gatos",
+   "formato": "carrusel",
+   "pilar": "comportamiento y lenguaje corporal",
+   "gancho": "Tu gato está estresado si...",
+   "voz": "base",
+   "estado": "publicado",
+   "motivo_rechazo": null
+  },
+  {
+   "id": 65,
+   "tema": "Juegos con cajas de cartón para gatos",
+   "formato": "carrusel",
+   "pilar": "juego y enriquecimiento en casa",
+   "gancho": "Una caja, cinco juegos",
+   "voz": "base",
+   "estado": "publicado",
+   "motivo_rechazo": null
+  },
+  {
+   "id": 64,
+   "tema": "Cómo cepillar a un perro de pelo largo",
+   "formato": "carrusel",
+   "pilar": "cuidado diario y bienestar",
+   "gancho": "Cepíllalo sin que salga corriendo",
+   "voz": "base",
+   "estado": "publicado",
+   "motivo_rechazo": null
+  },
+  {
+   "id": 63,
+   "tema": "Qué dice la cola de tu gato",
+   "formato": "carrusel",
+   "pilar": "comportamiento y lenguaje corporal",
+   "gancho": "La cola habla antes que él",
+   "voz": "base",
+   "estado": "publicado",
+   "motivo_rechazo": null
+  },
+  {
+   "id": 62,
+   "tema": "Paseos con lluvia",
+   "formato": "carrusel",
+   "pilar": "cuidado diario y bienestar",
+   "gancho": "Pasear con lluvia sin drama",
+   "voz": "base",
+   "estado": "publicado",
+   "motivo_rechazo": null
+  },
+  {
+   "id": 61,
+   "tema": "Rascadores caseros",
+   "formato": "carrusel",
+   "pilar": "juego y enriquecimiento en casa",
+   "gancho": "Que rasque el rascador, no el sofá",
+   "voz": "base",
+   "estado": "publicado",
+   "motivo_rechazo": null
+  }
+ ],
+ "contexto": {
+  "brazos": [
+   {
+    "pilar": "orden y accesorios del hogar con mascotas",
+    "tipo_gancho": "lista",
+    "motivo": "pilar: exploración; gancho: 5 de 5 sobre la mediana"
+   },
+   {
+    "pilar": "curiosidades de perros y gatos",
+    "tipo_gancho": "dato_curioso",
+    "motivo": "pilar: 2 de 3 sobre la mediana; gancho: 2 de 3"
+   }
+  ],
+  "aprendizajes": [
+   "Los ganchos de lista son los que más rinden: los 5 quedaron sobre la mediana (score 0,077 vs mediana 0,049).",
+   "Las preguntas como gancho rinden poco: 0 de 3 sobre la mediana (score 0,030)."
+  ],
+  "hipotesis": [
+   {
+    "id": 5,
+    "enunciado": "Los posts del pilar orden y accesorios superan a los de cuidado diario",
+    "variable": "pilar",
+    "estado": "abierta"
+   }
+  ]
+ },
+ "reglas": {
+  "seguir_brazos": true,
+  "hipotesis_esperada": 5,
+  "max_gancho": 50,
+  "incluir_formato": "post_unico"
+ }
+}

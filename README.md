@@ -4,7 +4,8 @@ Agente que crea y publica contenido en Instagram.
 
 - **Fase 0, `publicador/`:** publica una imagen por la API oficial (secciones 1 a 3).
 - **Fase 1, `creador/` y `visual/`:** convierte un tema en un carrusel o una imagen suelta, listo para revisar (sección 4).
-- **Fases 2 y 3, `agente/`:** Investigador, Estratega, Revisor, cola de aprobación y publicación diaria (secciones 5 y 6).
+- **Fases 2 y 3, `agente/`:** Investigador, Estratega, Revisor, cola de aprobación y publicación diaria (secciones 5 y 7).
+- **Fase 4, `agente/analista.py`:** métricas, motor de decisión (bandit) y aprendizajes (sección 6).
 
 ## 1. Preparar la cuenta y el token (una sola vez)
 
@@ -109,7 +110,23 @@ Con cron, en hora de Colombia (`crontab -e`):
 
 Entre las 6:00 y las 18:00 revisas la cola y apruebas.
 
-## 6. Evals
+Para la Fase 4 agrega también:
+
+```
+0 7 * * *  cd /ruta/content-creator-agent && .venv/bin/python -m agente medir    >> datos/medir.log 2>&1
+0 8 * * 1  cd /ruta/content-creator-agent && .venv/bin/python -m agente aprender >> datos/aprender.log 2>&1
+```
+
+## 6. Ciclo de aprendizaje (Fase 4)
+
+1. **Medir** (`python -m agente medir`, a diario): guarda las métricas de cada post publicado a las 24, 72 y 168 horas (alcance, guardados, compartidos, likes, comentarios, vistas, seguidores ganados) y los seguidores de la cuenta. Necesita el permiso `instagram_manage_insights` en el token: si lo generaste solo con `instagram_basic` e `instagram_content_publish`, vuelve a generarlo con ese permiso agregado.
+2. **Score:** `(guardados + 2 × compartidos) / alcance`, siempre a las 72 horas para comparar posts de la misma edad.
+3. **Motor de decisión:** antes de planear, un bandit (Thompson sampling) elige el pilar y el tipo de gancho de cada post según qué combinaciones superaron la mediana del score, con un 20% de exploración. El Estratega elige el tema concreto dentro de eso con las señales del día.
+4. **Aprender** (`python -m agente aprender`, semanal): el Analista resume qué funciona en frases con su evidencia, confirma o descarta hipótesis (mínimo 6 posts que la prueben) y propone hasta dos nuevas. El Estratega lee los aprendizajes y las hipótesis abiertas cada día.
+
+`python -m agente resultados` muestra el score de los últimos posts, el estado del bandit y los aprendizajes vigentes.
+
+## 7. Evals
 
 Prueban cada agente con llamadas reales, así que cuestan dinero y piden confirmación:
 
@@ -121,7 +138,7 @@ python -m evals investigador --confirmo-costo   # meta: 20 señales con fuente
 
 El detalle queda en `evals/resultados/` para comparar antes y después de cambiar un prompt.
 
-**Sin gastar API:** `python -m evals.chat exportar revisor` (o `creador`) crea en `evals/chat/` un archivo por caso con el prompt exacto. Se responde en un chat con Claude, la respuesta se guarda como `<caso>.json` y `python -m evals.chat calificar evals/chat/<carpeta>` la califica con las mismas reglas del pipeline. Sirve para iterar prompts; el modelo del chat puede no ser el mismo del pipeline, así que lo pulido se confirma al final con la eval por API.
+**Sin gastar API:** `python -m evals.chat exportar revisor` (o `creador`, `estratega`, `investigador`, `analista`) crea en `evals/chat/` un archivo por caso con el prompt exacto. Se responde en un chat con Claude, la respuesta se guarda como `<caso>.json` y `python -m evals.chat calificar evals/chat/<carpeta>` la califica con las mismas reglas del pipeline. Sirve para iterar prompts; el modelo del chat puede no ser el mismo del pipeline, así que lo pulido se confirma al final con la eval por API.
 
 ## Pruebas
 
