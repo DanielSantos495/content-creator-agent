@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, type Corte, type FilaResultado } from "../api";
 import { BarrasDiarias, BarrasH, Linea, PuntosTiempo } from "../componentes/Graficos";
+import { IconoBajar, IconoSubir } from "../componentes/Iconos";
 import { compacto, diaMes, fechaCorta, nombreFormato, num, pct, useDatos } from "../util";
 
 const MINIMO = 3; // posts por grupo antes de sacar conclusiones
@@ -28,10 +29,30 @@ function lectura(cortes: Corte[], etiqueta: (g: string) => string) {
 function Decision({ titulo, cortes, clave }: { titulo: string; cortes: Corte[]; clave: keyof typeof nombresGrupo }) {
   const etiqueta = nombresGrupo[clave];
   return (
-    <div className="decision">
-      <h3>{titulo}<span className="meta">guardados + compartidos / alcance</span></h3>
+    <div className="decision seccion">
+      <h3>{titulo}<span className="meta">tasa por grupo</span></h3>
       <BarrasH filas={cortes.map((c) => ({ grupo: etiqueta(c.grupo), valor: c.tasa, n: c.posts }))} formato={(v) => pct(v)} minimo={MINIMO} />
       <p className="nota-mano">{lectura(cortes, etiqueta)}</p>
+    </div>
+  );
+}
+
+function Cifra({ nombre, valor, antes, formato, dias, comparable }: { nombre: string; valor?: number | null; antes?: number | null; formato: (n: number) => string; dias: number; comparable: boolean }) {
+  // Solo se compara si el periodo anterior tuvo suficientes posts medidos; si no, el porcentaje engaña.
+  const cambio = comparable && valor != null && antes ? (valor - antes) / antes : null;
+  const clase = cambio == null ? "" : Math.abs(cambio) < 0.01 ? "igual" : cambio > 0 ? "sube" : "baja";
+  return (
+    <div className="cifra">
+      <dt>{nombre}</dt>
+      <dd>
+        {valor == null ? "–" : formato(valor)}
+        {cambio != null && (
+          <span className={`variacion ${clase}`} aria-label={`${cambio > 0 ? "sube" : "baja"} ${pct(Math.abs(cambio), 0)}`}>
+            {clase === "sube" ? <IconoSubir /> : clase === "baja" ? <IconoBajar /> : null}{pct(Math.abs(cambio), 0)}
+          </span>
+        )}
+      </dd>
+      <span className="comparado">{cambio != null ? `vs ${formato(antes!)} los ${dias} días anteriores` : "Sin datos suficientes del periodo anterior"}</span>
     </div>
   );
 }
@@ -85,20 +106,24 @@ export function Resultados() {
   const [dias, setDias] = useState(30);
   const { datos: r, error } = useDatos(() => api.resultados(dias), [dias]);
   const rango = useMemo(() => ({ desde: Date.now() - dias * 86400_000, hasta: Date.now() }), [dias, r]);
+  const comparable = !!r && r.anterior.medidos >= Math.max(3, r.medidos / 2);
   const etiquetaDia = (d: string) => diaMes(d);
 
   return (
     <>
-      <h1>Resultados</h1>
-      <p className="bajada">
-        Qué está funcionando en la cuenta. La métrica principal del nicho es <strong>guardados + compartidos sobre alcance</strong>:
-        dice si el contenido le sirve a la gente, no solo si lo vio.
-      </p>
-      <div className="seccion-cabeza" style={{ marginBottom: 18 }}>
-        <div className="segmentos" role="group" aria-label="Periodo">
-          {[7, 30, 90].map((d) => <button key={d} aria-pressed={dias === d} onClick={() => setDias(d)}>{d} días</button>)}
+      <div className="cabecera">
+        <div>
+          <h1>Resultados</h1>
+          <p className="bajada">
+            La métrica principal es <strong>guardados + compartidos sobre alcance</strong>: dice si el contenido le sirve a la gente, no solo si lo vio.
+          </p>
         </div>
-        {r && <span className="meta">{r.publicados} publicados, {r.medidos} con métricas</span>}
+        <div className="grupo-botones">
+          {r && <span className="meta">{r.publicados} publicados, {r.medidos} con métricas</span>}
+          <div className="segmentos" role="group" aria-label="Periodo">
+            {[7, 30, 90].map((d) => <button key={d} aria-pressed={dias === d} onClick={() => setDias(d)}>{d} días</button>)}
+          </div>
+        </div>
       </div>
       {error && <div className="aviso mal">{error}</div>}
       {!r && !error && <div className="cargando">Cargando…</div>}
@@ -110,30 +135,27 @@ export function Resultados() {
       {r && r.medidos > 0 && (
         <>
           <dl className="cifras">
-            <div className="cifra"><dt>Alcance</dt><dd>{compacto(r.totales.alcance)}</dd></div>
-            <div className="cifra"><dt>Guardados</dt><dd>{num(r.totales.guardados)}</dd></div>
-            <div className="cifra"><dt>Compartidos</dt><dd>{num(r.totales.compartidos)}</dd></div>
-            <div className="cifra"><dt>Tasa media</dt><dd>{pct(r.tasa_media)}</dd></div>
-            <div className="cifra"><dt>Seguidores ganados</dt><dd>{r.totales.seguidores != null ? num(r.totales.seguidores) : "–"}</dd></div>
-            <div className="cifra"><dt>Me gusta</dt><dd>{compacto(r.totales.me_gusta)}</dd></div>
+            <Cifra nombre="Alcance" valor={r.totales.alcance} antes={r.anterior.totales.alcance} formato={compacto} dias={dias} comparable={comparable} />
+            <Cifra nombre="Guardados" valor={r.totales.guardados} antes={r.anterior.totales.guardados} formato={num} dias={dias} comparable={comparable} />
+            <Cifra nombre="Compartidos" valor={r.totales.compartidos} antes={r.anterior.totales.compartidos} formato={num} dias={dias} comparable={comparable} />
+            <Cifra nombre="Tasa media" valor={r.tasa_media} antes={r.anterior.tasa_media} formato={(v) => pct(v)} dias={dias} comparable={comparable} />
+            <Cifra nombre="Seguidores ganados" valor={r.totales.seguidores} antes={r.anterior.totales.seguidores} formato={num} dias={dias} comparable={comparable} />
           </dl>
 
-          <section className="seccion">
-            <div className="columnas-iguales">
-              <div>
-                <h2 style={{ marginBottom: 10 }}>Alcance por día de publicación</h2>
-                <BarrasDiarias datos={r.serie} series={[{ clave: "alcance", nombre: "Alcance", color: "var(--boligrafo)" }]}
-                  formato={compacto} etiquetaDia={etiquetaDia} />
-              </div>
-              <div>
-                <h2 style={{ marginBottom: 10 }}>Guardados y compartidos</h2>
-                <BarrasDiarias datos={r.serie} formato={num} etiquetaDia={etiquetaDia} series={[
-                  { clave: "guardados", nombre: "Guardados", color: "var(--boligrafo)" },
-                  { clave: "compartidos", nombre: "Compartidos", color: "var(--naranja)" },
-                ]} />
-              </div>
-            </div>
-          </section>
+          <div className="columnas-iguales">
+            <section className="seccion">
+              <div className="seccion-cabeza"><h2>Alcance por día de publicación</h2></div>
+              <BarrasDiarias datos={r.serie} series={[{ clave: "alcance", nombre: "Alcance", color: "var(--boligrafo)" }]}
+                formato={compacto} etiquetaDia={etiquetaDia} />
+            </section>
+            <section className="seccion">
+              <div className="seccion-cabeza"><h2>Guardados y compartidos</h2></div>
+              <BarrasDiarias datos={r.serie} formato={num} etiquetaDia={etiquetaDia} series={[
+                { clave: "guardados", nombre: "Guardados", color: "var(--boligrafo)" },
+                { clave: "compartidos", nombre: "Compartidos", color: "var(--naranja)" },
+              ]} />
+            </section>
+          </div>
 
           {r.seguidores.length > 1 && (
             <section className="seccion">
@@ -164,20 +186,18 @@ export function Resultados() {
             />
           </section>
 
-          <section className="seccion">
-            <div className="seccion-cabeza">
-              <h2>Para decidir</h2>
-              <span className="meta">En gris claro, grupos con menos de {MINIMO} posts: todavía no alcanzan para concluir</span>
-            </div>
-            <div className="decisiones">
+          <div className="seccion-cabeza" style={{ marginTop: 28, marginBottom: 0 }}>
+            <h2 style={{ fontSize: 18 }}>Para decidir</h2>
+            <span className="meta">Rayados: grupos con menos de {MINIMO} posts, todavía no alcanzan para concluir</span>
+          </div>
+          <div className="decisiones" style={{ marginTop: 12 }}>
               <Decision titulo="Pilar" cortes={r.cortes.pilar} clave="pilar" />
               <Decision titulo="Formato" cortes={r.cortes.formato} clave="formato" />
               <Decision titulo="Voz" cortes={r.cortes.voz} clave="voz" />
               <Decision titulo="Hora de publicación" cortes={r.cortes.hora} clave="hora" />
               <Decision titulo="Paleta" cortes={r.cortes.paleta} clave="paleta" />
               {r.cortes.gancho.length > 0 && <Decision titulo="Tipo de gancho" cortes={r.cortes.gancho} clave="gancho" />}
-            </div>
-          </section>
+          </div>
 
           <section className="seccion">
             <div className="seccion-cabeza"><h2>Todos los posts del periodo</h2></div>

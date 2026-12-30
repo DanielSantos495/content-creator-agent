@@ -61,6 +61,16 @@ export function Hoy({ alCambiar }: { alCambiar: () => void }) {
       <h1>{fecha(new Date()).replace(/^./, (c) => c.toUpperCase())}</h1>
       <Frase r={r} />
 
+      <dl className="cifras">
+        <div className="cifra"><dt>Por aprobar</dt><dd>{r.por_aprobar}</dd><span className="comparado">pasaron el Revisor</span></div>
+        <div className="cifra"><dt>Programados</dt><dd>{r.estados.aprobado ?? 0}</dd><span className="comparado">aprobados, esperando su hora</span></div>
+        <div className="cifra"><dt>Publicados hoy</dt><dd>{r.publicados_hoy}<small>de {r.max_posts_dia}</small></dd><span className="comparado">límite diario de seguridad</span></div>
+        <div className="cifra">
+          <dt>Tokens de Claude hoy</dt><dd>{compacto(r.tokens_hoy)}<small>de {compacto(r.presupuesto_tokens)}</small></dd>
+          <div className="medidor" aria-hidden style={{ margin: "6px 0 0" }}><i style={{ width: `${Math.min(100, usoTokens * 100)}%`, background: usoTokens > .85 ? "var(--mal)" : undefined }} /></div>
+        </div>
+      </dl>
+
       {(r.alertas ?? []).filter((a) => !/^(manual|error)-|^pausa$/.test(a.clave)).map((a) => (
         <div key={a.clave} className={`aviso ${a.nivel === "urgente" ? "mal" : ""}`} style={a.nivel === "aviso" ? { borderColor: "#D9C08A", background: "#FBF4E4" } : undefined}>
           <b>{a.nivel === "urgente" ? "Urgente" : "Aviso"}:</b> {a.texto}
@@ -88,7 +98,7 @@ export function Hoy({ alCambiar }: { alCambiar: () => void }) {
         </section>
       )}
 
-      <div className="columnas" style={{ marginTop: 8 }}>
+      <div className="columnas">
         <section className="seccion">
           <div className="seccion-cabeza">
             <h2>Por aprobar</h2>
@@ -109,22 +119,16 @@ export function Hoy({ alCambiar }: { alCambiar: () => void }) {
           <section className="seccion">
             <div className="seccion-cabeza">
               <h2>Próximos 7 días</h2>
-              <a className="meta" href="#/calendario">Calendario</a>
+              <a className="boton texto" href="#/calendario">Ver calendario</a>
             </div>
             <Semana programados={programados.datos || []} />
           </section>
 
           <section className="seccion">
-            <div className="seccion-cabeza"><h2>Hoy en números</h2></div>
+            <div className="seccion-cabeza"><h2>Estado del agente</h2></div>
             <div className="ficha">
               <dl>
-                <dt>Publicados hoy</dt><dd>{r.publicados_hoy} de {r.max_posts_dia} permitidos</dd>
                 <dt>Señales sin usar</dt><dd>{r.senales_sin_usar} de la última semana</dd>
-                <dt>Tokens de Claude</dt>
-                <dd>
-                  {compacto(r.tokens_hoy)} de {compacto(r.presupuesto_tokens)}
-                  <div className="medidor" aria-hidden><i style={{ width: `${Math.min(100, usoTokens * 100)}%`, background: usoTokens > .85 ? "var(--mal)" : undefined }} /></div>
-                </dd>
                 {r.ultimo_publicado && (
                   <>
                     <dt>Último publicado</dt>

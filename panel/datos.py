@@ -228,6 +228,7 @@ class Datos:
         paleta = lambda f, c: (f["diseno"] or {}).get("paleta")  # noqa: E731
         tasas = [f["tasa"] for f in medidos if f["tasa"] is not None]
         return {
+            "anterior": self._periodo_anterior(dias, metricas),
             "dias": dias,
             "publicados": len(filas),
             "medidos": len(medidos),
@@ -245,6 +246,25 @@ class Datos:
             },
             "seguidores": self.seguidores(dias),
         }
+
+    def _periodo_anterior(self, dias, metricas):
+        """Totales del periodo de igual largo justo antes, para comparar."""
+        ahora = datetime.now(timezone.utc)
+        hasta = (ahora - timedelta(days=dias)).isoformat(timespec="seconds")
+        desde = (ahora - timedelta(days=2 * dias)).isoformat(timespec="seconds")
+        ids = [f["id"] for f in self._filas(
+            "SELECT id FROM posts WHERE nicho = ? AND estado = 'publicado' AND publicado >= ? AND publicado < ?",
+            self.nicho, desde, hasta,
+        )]
+        medidos = [metricas[i] for i in ids if i in metricas]
+        totales = defaultdict(int)
+        for m in medidos:
+            for k, v in m.items():
+                if k != "horas":
+                    totales[k] += v
+        tasas = [t for t in (tasa_objetivo(m) for m in medidos) if t is not None]
+        return {"publicados": len(ids), "medidos": len(medidos), "totales": dict(totales),
+                "tasa_media": sum(tasas) / len(tasas) if tasas else None}
 
     def seguidores(self, dias):
         """Seguidores por día desde la tabla cuenta del Analista, si existe."""

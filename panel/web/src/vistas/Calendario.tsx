@@ -89,6 +89,12 @@ export function Calendario() {
               <button className="boton texto" onClick={() => setAncla(new Date())}>Hoy</button>
             </div>
           ) : <h2>Vista del perfil</h2>}
+          {vista === "mes" && (
+            <div className="leyenda" style={{ margin: "0 8px 0 auto" }}>
+              <span><i style={{ background: "var(--info-suave)", outline: "1px solid #C9D8F2" }} />Programado</span>
+              <span><i style={{ background: "var(--hundido)", outline: "1px solid var(--linea-fuerte)" }} />Publicado</span>
+            </div>
+          )}
           <div className="segmentos" role="group" aria-label="Vista">
             <button aria-pressed={vista === "mes"} onClick={() => setVista("mes")}>Mes</button>
             <button aria-pressed={vista === "feed"} onClick={() => setVista("feed")}>Perfil</button>

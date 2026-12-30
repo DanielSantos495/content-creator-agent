@@ -15,7 +15,8 @@ export function Tira({ post, max = 4 }: { post: PostResumen; max?: number }) {
 }
 
 export function claseEstado(estado: string) {
-  if (estado === "publicado" || estado === "aprobado") return "bien";
+  if (estado === "publicado") return "info";
+  if (estado === "aprobado") return "bien";
   if (estado === "revisado") return "alerta";
   if (estado === "error" || estado === "revisar_manual") return "mal";
   return "neutro";

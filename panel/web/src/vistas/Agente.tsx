@@ -12,9 +12,11 @@ export function Agente() {
 
   return (
     <>
-      <h1>Lo que hace el agente</h1>
-      <p className="bajada">Cuánto produce, qué tan bien lo hace sin ayuda y cuánto cuesta en tokens.</p>
-      <div className="seccion-cabeza" style={{ marginBottom: 18 }}>
+      <div className="cabecera">
+        <div>
+          <h1>Lo que hace el agente</h1>
+          <p className="bajada">Cuánto produce, qué tan bien lo hace sin ayuda y cuánto cuesta en tokens.</p>
+        </div>
         <div className="segmentos" role="group" aria-label="Periodo">
           {[7, 30, 90].map((d) => <button key={d} aria-pressed={dias === d} onClick={() => setDias(d)}>{d} días</button>)}
         </div>
@@ -45,7 +47,7 @@ export function Agente() {
               </div>
               <p className="meta">
                 {a.publicados_sin_editar} de {a.embudo.publicados} publicados salieron tal como los dejó el agente. La meta de la Fase 3 es
-                más de {pct(a.meta_sin_editar, 0)} (línea roja) durante dos semanas.
+                más de {pct(a.meta_sin_editar, 0)} (la marca negra) durante dos semanas.
               </p>
             </section>
           </div>

@@ -75,7 +75,7 @@ def crear(ruta_db, nicho_ruta, carpeta, render=None, semilla=7):
     renders = _renders(nicho, Path(carpeta), render)
     ahora = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
 
-    for dia in range(34, -1, -1):
+    for dia in range(64, -1, -1):
         fecha = ahora - timedelta(days=dia)
         for agente, base_tokens in (("investigador", 60000), ("estratega", 9000), ("creador", 26000), ("revisor", 38000)):
             entrada = int(base_tokens * azar.uniform(.7, 1.3))
@@ -102,8 +102,8 @@ def crear(ruta_db, nicho_ruta, carpeta, render=None, semilla=7):
         db.con.commit()
         return post_id
 
-    # Publicados en los últimos 30 días, uno al día casi siempre, a las 18:00 o 12:00 de Colombia (UTC-5).
-    for dia in range(30, 0, -1):
+    # Publicados en los últimos 60 días, uno al día casi siempre, a las 18:00 o 12:00 de Colombia (UTC-5).
+    for dia in range(60, 0, -1):
         if azar.random() < .15:
             continue
         r = azar.choice(renders)
@@ -113,7 +113,7 @@ def crear(ruta_db, nicho_ruta, carpeta, render=None, semilla=7):
         post_id = nuevo_post(r, publicado - timedelta(hours=12), "publicado",
                              publicado=iso(publicado), programado_para=iso(publicado), editado=int(azar.random() < .22),
                              permalink=f"https://www.instagram.com/p/demo{dia}/", ig_media_id=f"demo{dia}")
-        crecimiento = 1 + (30 - dia) * 0.035
+        crecimiento = 1 + (60 - dia) * 0.018
         alcance = int(azar.uniform(600, 1400) * crecimiento * (1.25 if formato == "carrusel" else .9) * (1.1 if hora_local == 18 else .9))
         tasa = azar.uniform(.018, .042) * EFECTO_PILAR[pilar] * (1.15 if voz == "peludo" else 1)
         guardados = int(alcance * tasa * .65)
@@ -145,11 +145,11 @@ def crear(ruta_db, nicho_ruta, carpeta, render=None, semilla=7):
     # Seguidores por día (tabla cuenta del Analista, Fase 4).
     db.con.execute("CREATE TABLE IF NOT EXISTS cuenta (id INTEGER PRIMARY KEY, nicho TEXT NOT NULL, fecha TEXT NOT NULL,"
                    " seguidores INTEGER, publicaciones INTEGER, datos TEXT)")
-    seguidores = 1180
-    for dia in range(34, -1, -1):
-        seguidores += azar.randint(-2, 9) + (34 - dia) // 6
+    seguidores = 1040
+    for dia in range(64, -1, -1):
+        seguidores += azar.randint(-2, 7) + (64 - dia) // 12
         db.con.execute("INSERT INTO cuenta (nicho, fecha, seguidores, publicaciones, datos) VALUES (?, ?, ?, ?, '{}')",
-                       (nombre, iso(ahora - timedelta(days=dia)), seguidores, 40 + (34 - dia)))
+                       (nombre, iso(ahora - timedelta(days=dia)), seguidores, 20 + (64 - dia)))
 
     db.con.executemany("INSERT INTO hypotheses (nicho, enunciado, variable, estado, evidencia, creado) VALUES (?,?,?,?,?,?)", [
         (nombre, "Los posts de juego en casa se guardan más que los de orden del hogar", "pilar", "abierta", "8 vs 5 posts", iso(ahora)),
