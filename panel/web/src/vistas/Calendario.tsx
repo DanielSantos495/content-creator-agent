@@ -41,26 +41,41 @@ function Mes({ ancla, posts }: { ancla: Date; posts: PostResumen[] }) {
 }
 
 /** Así se verá el perfil: lo programado arriba (como quedará), luego lo ya publicado. */
+function Tarjeta({ p }: { p: PostResumen }) {
+  const programado = p.estado !== "publicado";
+  const cuando = programado ? p.programado_para : p.publicado;
+  return (
+    <a href={`#/post/${p.id}`} className={`tarjeta-feed${programado ? " programada" : ""}`}>
+      <span className="tarjeta-imagen">
+        <img src={urlSlide(p.id, 1, p.actualizado)} alt="" loading="lazy" />
+        {p.formato === "carrusel" && <span className="icono-carrusel" title={`Carrusel de ${p.slides}`} aria-hidden />}
+      </span>
+      <span className="tarjeta-pie">
+        <span className="tarjeta-titulo">{p.tema}</span>
+        <span className="tarjeta-meta">
+          <span className={`estado ${programado ? "bien" : "info"}`}>{programado ? "Programado" : "Publicado"}</span>
+          <span>{cuando ? `${fechaCorta(cuando)}, ${hora(cuando)}` : "Próxima publicación"}</span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/** Así se verá el perfil: lo programado arriba (como quedará), luego lo ya publicado. */
 function Feed({ programados, publicados }: { programados: PostResumen[]; publicados: PostResumen[] }) {
   const futuros = [...programados].sort((a, b) => (b.programado_para ?? "9").localeCompare(a.programado_para ?? "9"));
   return (
-    <div className="feed">
-      {futuros.length > 0 && <div className="separador-feed">Programados ({futuros.length}), en el orden en que quedarán. La cuadrícula de Instagram recorta cada post al centro (3:4)</div>}
-      {futuros.map((p) => (
-        <a key={p.id} href={`#/post/${p.id}`}>
-          <img src={urlSlide(p.id, 1, p.actualizado)} alt={p.tema} loading="lazy" />
-          {p.formato === "carrusel" && <span className="icono-carrusel" aria-hidden />}
-          <span className="marca-fecha">{p.programado_para ? `${fechaCorta(p.programado_para)} ${hora(p.programado_para)}` : "Próxima"}</span>
-        </a>
-      ))}
-      <div className="separador-feed">Publicados</div>
-      {publicados.map((p) => (
-        <a key={p.id} href={`#/post/${p.id}`} className="publicado">
-          <img src={urlSlide(p.id, 1, p.actualizado)} alt={p.tema} loading="lazy" />
-          {p.formato === "carrusel" && <span className="icono-carrusel" aria-hidden />}
-        </a>
-      ))}
-    </div>
+    <>
+      {futuros.length > 0 && (
+        <>
+          <h3 className="titulo-feed">Programados <span className="meta">{futuros.length}, en el orden en que quedarán en el perfil</span></h3>
+          <div className="feed">{futuros.map((p) => <Tarjeta key={p.id} p={p} />)}</div>
+        </>
+      )}
+      <h3 className="titulo-feed">Publicados <span className="meta">{publicados.length}</span></h3>
+      <div className="feed">{publicados.map((p) => <Tarjeta key={p.id} p={p} />)}</div>
+      <p className="meta" style={{ marginTop: 12 }}>En la cuadrícula del perfil, Instagram recorta cada post al centro (3:4).</p>
+    </>
   );
 }
 

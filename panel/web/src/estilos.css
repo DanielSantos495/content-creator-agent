@@ -313,13 +313,21 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .mes a img { width: 26px; height: 32px; object-fit: cover; border-radius: 4px; }
 .mes a span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
-.feed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; max-width: 620px; }
-.feed a { position: relative; aspect-ratio: 3 / 4; overflow: hidden; display: block; }
-.feed a:hover img { filter: brightness(.94); }
-.feed img { width: 100%; height: 100%; object-fit: cover; }
-.feed .marca-fecha { position: absolute; left: 6px; bottom: 6px; background: rgba(30,29,26,.82); color: #fff; font-size: 11.5px; padding: 1px 7px; border-radius: 6px; font-weight: 600; }
-.feed .icono-carrusel { position: absolute; right: 7px; top: 6px; width: 15px; height: 15px; border: 2px solid #fff; border-radius: 3px; box-shadow: 3px -3px 0 -1px rgba(255,255,255,.9); }
-.separador-feed { grid-column: 1 / -1; font-size: 12.5px; color: var(--tinta-2); padding: 10px 0 6px; }
+.titulo-feed { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 10px; font-size: 14px; }
+.titulo-feed + .feed { margin-bottom: 22px; }
+.feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.tarjeta-feed {
+  display: flex; flex-direction: column; text-decoration: none; background: var(--tarjeta); border: 1px solid var(--linea-fuerte);
+  border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(30,29,26,.07); transition: box-shadow .15s, transform .15s, border-color .15s;
+}
+.tarjeta-feed:hover { box-shadow: 0 6px 18px rgba(30,29,26,.12); transform: translateY(-2px); border-color: #BDB7AC; }
+.tarjeta-feed.programada { border-top: 3px solid var(--bien); }
+.tarjeta-imagen { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--hundido); border-bottom: 1px solid var(--linea); }
+.tarjeta-imagen img { width: 100%; height: 100%; object-fit: cover; }
+.tarjeta-imagen .icono-carrusel { position: absolute; right: 8px; top: 8px; width: 15px; height: 15px; border: 2px solid #fff; border-radius: 3px; box-shadow: 3px -3px 0 -1px rgba(255,255,255,.9), 0 0 0 1px rgba(0,0,0,.15); }
+.tarjeta-pie { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 6px; }
+.tarjeta-titulo { font-weight: 600; font-size: 13.5px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.6em; }
+.tarjeta-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--tinta-2); flex-wrap: wrap; }
 
 /* Nicho y prompts */
 
