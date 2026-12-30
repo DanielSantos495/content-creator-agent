@@ -14,7 +14,7 @@ Agente que crea y publica contenido en Instagram.
 3. [Crea una app](https://developers.facebook.com/apps/creation/) con el caso de uso **Manage messaging & content on Instagram** y asóciala a un portafolio comercial. Sin portafolio no aparece la opción del paso 4.
 4. En la app, abre **Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login** y, en la sección 1, pulsa **Crear nueva configuración** con los valores que trae.
 5. En **Generate access tokens**, pulsa **Add account** e invita a tu cuenta como Instagram Tester. Acepta la invitación en instagram.com: **Settings > Website permissions > Apps and websites > Tester Invites**.
-6. Pulsa **Generate token** y cópialo: solo se muestra una vez. Necesita los permisos `instagram_basic` e `instagram_content_publish`.
+6. Pulsa **Generate token** y cópialo: solo se muestra una vez. Necesita los permisos `instagram_basic`, `instagram_content_publish` e `instagram_manage_insights` (este último para medir resultados en la Fase 4).
 
 Ese token de usuario del sistema no caduca: trátalo como una contraseña. Meta cambia a veces los nombres de los menús.
 
