@@ -16,8 +16,9 @@ NICHO = cargar_nicho("nichos/peludos-es.yaml")
 PILAR = NICHO["pilares"][0]
 
 
-def senal(url="https://reddit.com/r/dogs/1", pilar=PILAR):
-    return {"tema": "t", "resumen": "r", "fuente": "reddit", "url": url, "evidencia": "200 votos", "pilar": pilar}
+def senal(url="https://reddit.com/r/dogs/comments/1", pilar=PILAR):
+    return {"tema": "t", "resumen": "r", "fuente": "reddit", "url": url, "evidencia": "200 votos", "pilar": pilar,
+            "traccion": "alta"}
 
 
 def brief(**extra):
@@ -159,9 +160,19 @@ class ClaudeFijo:
 
 def test_investigador_filtra_senales():
     claude = ClaudeFijo({"senales": [senal(), senal(), senal("ftp://x"), senal("https://b", pilar="otro")]})
-    assert [s["url"] for s in investigador.investigar(claude, NICHO)] == ["https://reddit.com/r/dogs/1"]
+    assert [s["url"] for s in investigador.investigar(claude, NICHO)] == ["https://reddit.com/r/dogs/comments/1"]
     nombres = [h["name"] for h in claude.pedidos[0]["herramientas"]]
     assert nombres == ["web_search", "web_fetch"]  # sin feeds en el nicho no se ofrece leer_rss
+
+
+def test_normalizar_url_de_espejos_de_reddit():
+    n = investigador.normalizar_url
+    assert n("https://lr.eu.psf.lt/r/dogs/comments/abc/titulo/") == "https://www.reddit.com/r/dogs/comments/abc/titulo"
+    assert n("https://www.reddit.com/r/cats/comments/x/y") == "https://www.reddit.com/r/cats/comments/x/y"
+    assert n("https://lr.eu.psf.lt/r/dogs/rising") is None  # listado, no un hilo
+    assert n("https://www.reddit.com/r/dogs") is None
+    assert n("ftp://x") is None
+    assert n("https://www.akc.org/expert-advice/x/") == "https://www.akc.org/expert-advice/x/"
 
 
 def test_investigador_solo_lee_feeds_del_nicho(monkeypatch):
@@ -207,3 +218,25 @@ def test_revisor_umbral():
     incompleta.criterios.pop()
     assert not incompleta.aprobado
     assert "Dato dudoso: dato. Quítalo o corrígelo." in revision(5, "dudoso").motivos()
+
+
+def test_ritmo_del_estratega_cuenta_formatos_y_voces():
+    from agente.estratega import ritmo
+
+    historial = [
+        {"formato": "carrusel", "voz": "base", "pilar": "a", "estado": "publicado"},
+        {"formato": "post_unico", "voz": "base", "pilar": "b", "estado": "descartado"},  # no salió: no cuenta
+        {"formato": "carrusel", "voz": "base", "pilar": "a", "estado": "publicado"},
+        {"formato": "carrusel", "voz": "peludo", "pilar": "c", "estado": "publicado"},
+        {"formato": "post_unico", "voz": "base", "pilar": "c", "estado": "publicado"},
+    ]
+    texto = ritmo(historial)
+    assert "último post_unico: 3." in texto and "Toca un post_unico" in texto
+    assert "última voz peludo: 2." in texto and "Toca voz peludo" not in texto
+
+
+def test_nicho_texto_sin_linea_grafica():
+    from agente.llm import nicho_texto
+
+    texto = nicho_texto({"slug": "x", "estilo_visual": {"paletas": {}}, "pilares": ["a"]})
+    assert "estilo_visual" not in texto and "pilares" in texto

@@ -2,10 +2,9 @@
 
 from typing import Literal
 
-import yaml
 from pydantic import BaseModel, Field
 
-from agente.llm import formato_json, json_final
+from agente.llm import formato_json, json_final, nicho_texto
 
 UMBRAL = 4
 MAX_PASOS = 8
@@ -65,7 +64,7 @@ class Revision(BaseModel):
 
 
 def sistema(nicho):
-    return INSTRUCCIONES.format(nicho=yaml.safe_dump(nicho, allow_unicode=True, sort_keys=False))
+    return INSTRUCCIONES.format(nicho=nicho_texto(nicho))
 
 
 def pedido(guion):

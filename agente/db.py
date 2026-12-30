@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS signals (
     url TEXT NOT NULL,
     evidencia TEXT NOT NULL,
     pilar TEXT,
+    traccion TEXT,
     usada INTEGER NOT NULL DEFAULT 0,
     creado TEXT NOT NULL,
     UNIQUE (nicho, url)
@@ -106,6 +107,13 @@ class Base:
         self.con = sqlite3.connect(ruta)
         self.con.row_factory = sqlite3.Row
         self.con.executescript(ESQUEMA)
+        self._migrar()
+
+    def _migrar(self):
+        """Columnas agregadas después de crear la base: se suman sin perder datos."""
+        columnas = {f["name"] for f in self.con.execute("PRAGMA table_info(signals)")}
+        if "traccion" not in columnas:
+            self._ejecutar("ALTER TABLE signals ADD COLUMN traccion TEXT")
 
     def _ejecutar(self, sql, *valores):
         with self.con:
@@ -141,9 +149,10 @@ class Base:
         nuevas = 0
         for s in senales:
             cur = self._ejecutar(
-                "INSERT OR IGNORE INTO signals (nicho, fuente, tema, resumen, url, evidencia, pilar, creado)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                nicho, s["fuente"], s["tema"], s["resumen"], s["url"], s["evidencia"], s.get("pilar"), iso(ahora()),
+                "INSERT OR IGNORE INTO signals (nicho, fuente, tema, resumen, url, evidencia, pilar, traccion, creado)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                nicho, s["fuente"], s["tema"], s["resumen"], s["url"], s["evidencia"], s.get("pilar"),
+                s.get("traccion"), iso(ahora()),
             )
             nuevas += cur.rowcount
         return nuevas

@@ -3,6 +3,7 @@
 import json
 
 import anthropic
+import yaml
 from anthropic import transform_schema
 from pydantic import ValidationError
 
@@ -18,6 +19,12 @@ class LLMError(Exception):
 
 class PresupuestoAgotado(LLMError):
     pass
+
+
+def nicho_texto(nicho):
+    """El nicho en YAML sin la línea gráfica: a los agentes de texto solo les gasta tokens."""
+    datos = {k: v for k, v in nicho.items() if k != "estilo_visual"}
+    return yaml.safe_dump(datos, allow_unicode=True, sort_keys=False)
 
 
 def formato_json(modelo):

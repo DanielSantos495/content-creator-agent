@@ -3,10 +3,9 @@
 import json
 from typing import Literal
 
-import yaml
 from pydantic import BaseModel, Field
 
-from agente.llm import formato_json, json_final
+from agente.llm import formato_json, json_final, nicho_texto
 
 INSTRUCCIONES = """\
 Eres el estratega de contenido de una cuenta de Instagram. Eliges qué publicar a partir de las señales \
@@ -23,7 +22,8 @@ Criterios:
 un dato curioso o una pregunta. Aproximadamente uno de cada cuatro posts debe ser post_unico.
 - Si ninguna señal sirve, puedes proponer un tema evergreen de un pilar poco usado; deja senal_id en null.
 - Voz "peludo" (narra el animal en primera persona) en uno de cada cuatro posts, más o menos, sobre todo en \
-curiosidades y temas con humor. Mira el historial para no repetirla seguido. El resto, voz "base".
+curiosidades y temas con humor. El resto, voz "base".
+- El bloque <ritmo> ya trae contados los formatos, voces y pilares recientes: síguelo.
 - El gancho es la frase de portada: concreta, sin clickbait, entendible en dos segundos."""
 
 
@@ -42,28 +42,64 @@ class Plan(BaseModel):
     briefs: list[Brief]
 
 
-def planear(claude, nicho, senales, historial, cantidad=1):
-    resumen_senales = [
-        {k: s[k] for k in ("id", "tema", "resumen", "evidencia", "pilar", "fuente")} for s in senales
+def sistema(nicho):
+    return INSTRUCCIONES.format(nicho=nicho_texto(nicho))
+
+
+def ritmo(historial):
+    """Cuenta en código lo que el modelo suele contar mal: formatos y voces recientes.
+
+    historial viene del más nuevo al más viejo; los descartados no salieron, así que no cuentan.
+    """
+    vivos = [h for h in historial if h.get("estado") != "descartado"]
+    carruseles = next((i for i, h in enumerate(vivos) if h["formato"] != "carrusel"), len(vivos))
+    sin_peludo = next((i for i, h in enumerate(vivos) if h.get("voz") == "peludo"), len(vivos))
+    pilares = {}
+    for h in vivos[:8]:
+        pilares[h.get("pilar")] = pilares.get(h.get("pilar"), 0) + 1
+    lineas = [
+        f"- Carruseles seguidos desde el último post_unico: {carruseles}.",
+        f"- Posts desde la última voz peludo: {sin_peludo}.",
+        f"- Pilares en los últimos 8 posts: {json.dumps(pilares, ensure_ascii=False)}.",
     ]
-    pedido = (
+    if carruseles >= 3:
+        lineas.append("- Toca un post_unico en este plan.")
+    if sin_peludo >= 3:
+        lineas.append("- Toca voz peludo en este plan, si el tema lo permite.")
+    return "\n".join(lineas)
+
+
+def pedido(senales, historial, cantidad):
+    resumen_senales = [
+        {k: s.get(k) for k in ("id", "tema", "resumen", "evidencia", "traccion", "pilar", "fuente")} for s in senales
+    ]
+    return (
         f"Elige {cantidad} post(s) para publicar.\n\n"
         f"<senales>\n{json.dumps(resumen_senales, ensure_ascii=False, indent=1)}\n</senales>\n\n"
-        f"<historial>\n{json.dumps(historial, ensure_ascii=False, indent=1)}\n</historial>"
+        f"<historial>\n{json.dumps(historial, ensure_ascii=False, indent=1)}\n</historial>\n\n"
+        f"<ritmo>\n{ritmo(historial)}\n</ritmo>"
     )
-    respuesta = claude.crear(
-        "estratega",
-        max_tokens=16000,
-        system=INSTRUCCIONES.format(nicho=yaml.safe_dump(nicho, allow_unicode=True, sort_keys=False)),
-        messages=[{"role": "user", "content": pedido}],
-        output_config={"format": formato_json(Plan)},
-    )
+
+
+def filtrar(plan, nicho, senales, cantidad):
+    """Deja solo briefs con un pilar del nicho; una señal que no existe se cambia por null."""
     ids = {s["id"] for s in senales}
     briefs = []
-    for b in json_final(respuesta, Plan).briefs[:cantidad]:
+    for b in plan.briefs[:cantidad]:
         if b.pilar not in nicho["pilares"]:
             continue
         if b.senal_id not in ids:
             b.senal_id = None
         briefs.append(b.model_dump())
     return briefs
+
+
+def planear(claude, nicho, senales, historial, cantidad=1):
+    respuesta = claude.crear(
+        "estratega",
+        max_tokens=16000,
+        system=sistema(nicho),
+        messages=[{"role": "user", "content": pedido(senales, historial, cantidad)}],
+        output_config={"format": formato_json(Plan)},
+    )
+    return filtrar(json_final(respuesta, Plan), nicho, senales, cantidad)

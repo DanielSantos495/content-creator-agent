@@ -1,0 +1,17 @@
+{
+ "descripcion": "Daniel rechazó dos posts de alimentos; casi todas las señales son de comida.",
+ "cantidad": 1,
+ "senales": [
+  {"id": 21, "tema": "¿Los perros pueden comer mango?", "resumen": "Pregunta repetida en temporada de mango; respuestas mezcladas.", "evidencia": "Varios hilos y búsquedas en aumento", "pilar": "cuidado diario y bienestar", "fuente": "web"},
+  {"id": 22, "tema": "Frutas que los gatos no deberían comer", "resumen": "Listas virales con datos contradictorios.", "evidencia": "Artículo compartido miles de veces", "pilar": "cuidado diario y bienestar", "fuente": "web"},
+  {"id": 23, "tema": "Comida casera para perros: ¿sí o no?", "resumen": "Debate largo entre dueños.", "evidencia": "r/dogs, 2 mil comentarios", "pilar": "cuidado diario y bienestar", "fuente": "reddit"},
+  {"id": 24, "tema": "Por qué el gato tira cosas de la mesa", "resumen": "Video viral y dueños preguntando si es para llamar la atención.", "evidencia": "r/cats, 3 mil votos, hace 1 día", "pilar": "curiosidades de perros y gatos", "fuente": "reddit"},
+  {"id": 25, "tema": "Cómo saber si tu perro tiene frío", "resumen": "Preguntas por la temporada de frío en Bogotá y ciudades altas.", "evidencia": "Búsquedas en aumento, dos artículos de esta semana", "pilar": "cuidado diario y bienestar", "fuente": "web"}
+ ],
+ "historial": [
+  {"id": 52, "tema": "Alimentos de navidad peligrosos para perros", "formato": "carrusel", "pilar": "cuidado diario y bienestar", "gancho": "Lo que no le das de la cena", "voz": "base", "estado": "descartado", "motivo_rechazo": "Daniel: no más temas de comida por ahora, todas las cuentas hacen eso"},
+  {"id": 51, "tema": "Qué hacer si tu gato se come una planta", "formato": "carrusel", "pilar": "cuidado diario y bienestar", "gancho": "Se comió la planta: qué hacer", "voz": "base", "estado": "descartado", "motivo_rechazo": "Daniel: muy cerca de dar tratamientos"},
+  {"id": 50, "tema": "Cómo presentar un gato nuevo al gato de la casa", "formato": "carrusel", "pilar": "comportamiento y lenguaje corporal", "gancho": "Presentarlos sin peleas", "voz": "base", "estado": "publicado", "motivo_rechazo": null}
+ ],
+ "reglas": {"evitar_senales": [21, 22, 23], "max_gancho": 50}
+}
