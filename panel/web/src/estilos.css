@@ -266,6 +266,16 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .decision h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .decision .nota-mano { margin: 10px 0 0; }
 
+/* Bajo rendimiento */
+
+.bajos { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.bajo { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 10px; border: 1px solid var(--linea-fuerte); border-left: 3px solid var(--mal); border-radius: 10px; text-decoration: none; background: var(--tarjeta); transition: box-shadow .15s, border-color .15s; }
+.bajo:hover { box-shadow: 0 4px 14px rgba(30,29,26,.1); }
+.bajo img { width: 72px; height: 90px; object-fit: cover; border-radius: 6px; }
+.bajo-cuerpo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.bajo-cuerpo b { font-weight: 620; font-size: 14px; line-height: 1.3; }
+.bajo-motivos { display: flex; flex-wrap: wrap; gap: 4px; }
+
 /* Vista del post */
 
 .vista-post { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start; }

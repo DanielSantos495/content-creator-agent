@@ -164,3 +164,15 @@ def test_escribir_env_crea_archivo(tmp_path, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     conexiones.escribir_env(tmp_path / ".env", {"ANTHROPIC_API_KEY": "sk-xyz"})
     assert (tmp_path / ".env").read_text() == "ANTHROPIC_API_KEY=sk-xyz\n"
+
+
+def test_bajo_rendimiento():
+    from panel.datos import bajo_rendimiento
+
+    def fila(i, tasa, alcance):
+        return {"id": i, "tasa": tasa, "metricas": {"alcance": alcance}}
+
+    filas = [fila(1, .04, 1000), fila(2, .04, 1000), fila(3, .04, 1000), fila(4, .02, 1000), fila(5, .04, 500)]
+    r = bajo_rendimiento(filas)
+    assert [(p["id"], p["motivos"]) for p in r["posts"]] == [(5, ["alcance"]), (4, ["tasa"])]
+    assert bajo_rendimiento(filas[:4]) == []  # con menos de 5 medidos no se compara

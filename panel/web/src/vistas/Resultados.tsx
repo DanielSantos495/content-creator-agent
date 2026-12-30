@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { api, type Corte, type FilaResultado } from "../api";
+import { api, urlSlide, type Corte, type FilaResultado, type Resultados as TResultados } from "../api";
 import { BarrasDiarias, BarrasH, Linea, PuntosTiempo } from "../componentes/Graficos";
 import { IconoBajar, IconoSubir } from "../componentes/Iconos";
 import { compacto, diaMes, fechaCorta, nombreFormato, num, pct, useDatos } from "../util";
@@ -54,6 +54,60 @@ function Cifra({ nombre, valor, antes, formato, dias, comparable }: { nombre: st
       </dd>
       <span className="comparado">{cambio != null ? `vs ${formato(antes!)} los ${dias} días anteriores` : "Sin datos suficientes del periodo anterior"}</span>
     </div>
+  );
+}
+
+type Bajo = Exclude<TResultados["bajo_rendimiento"], []>["posts"][number];
+
+/** Posts por debajo del 75 % de la mediana del periodo, con el motivo y su contexto para buscar el patrón. */
+function BajoRendimiento({ datos, medidos }: { datos: TResultados["bajo_rendimiento"]; medidos: number }) {
+  if (Array.isArray(datos)) {
+    return (
+      <section className="seccion">
+        <div className="seccion-cabeza"><h2>Bajo rendimiento</h2></div>
+        <p className="meta" style={{ margin: 0 }}>
+          {medidos < 5 ? "Hacen falta al menos 5 posts medidos en el periodo para comparar contra la mediana." : "Ningún post quedó por debajo del 75 % de la mediana en este periodo."}
+        </p>
+      </section>
+    );
+  }
+  const conteo = (clave: (f: Bajo) => string) => {
+    const m = new Map<string, number>();
+    datos.posts.forEach((f) => m.set(clave(f), (m.get(clave(f)) ?? 0) + 1));
+    return [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+  };
+  const pilar = conteo((f) => f.pilar ?? "sin pilar");
+  const formato = conteo((f) => nombreFormato(f.formato));
+  return (
+    <section className="seccion" id="bajo-rendimiento">
+      <div className="seccion-cabeza">
+        <h2>Bajo rendimiento <span className="estado mal" style={{ marginLeft: 6 }}>{datos.posts.length}</span></h2>
+        <span className="meta">Tasa o alcance por debajo del 75 % de la mediana del periodo ({pct(datos.mediana_tasa)} de tasa, {compacto(datos.mediana_alcance)} de alcance)</span>
+      </div>
+      <p className="nota-mano" style={{ margin: "0 0 12px" }}>
+        {pilar[1] > 1 ? `${pilar[1]} de ${datos.posts.length} son de «${pilar[0]}». ` : ""}
+        {formato[1] > 1 ? `${formato[1]} son ${formato[0].toLowerCase()}.` : ""}
+        {pilar[1] <= 1 && formato[1] <= 1 ? "No se repite un pilar ni un formato: por ahora no hay un patrón claro." : ""}
+      </p>
+      <div className="bajos">
+        {datos.posts.map((f) => (
+          <a key={f.id} href={`#/post/${f.id}`} className="bajo">
+            <img src={urlSlide(f.id, 1, f.actualizado)} alt="" loading="lazy" />
+            <span className="bajo-cuerpo">
+              <b>{f.tema}</b>
+              <span className="bajo-motivos">
+                {f.motivos.includes("tasa") && f.vs_tasa != null && <span className="estado mal">Tasa {pct(Math.abs(f.vs_tasa), 0)} bajo la mediana</span>}
+                {f.motivos.includes("alcance") && f.vs_alcance != null && <span className="estado alerta">Alcance {pct(Math.abs(f.vs_alcance), 0)} bajo la mediana</span>}
+              </span>
+              <span className="meta">
+                {fechaCorta(f.publicado!)}, {String(f.hora).padStart(2, "0")}:00 · {nombreFormato(f.formato)}{f.voz === "peludo" ? " · narra el peludo" : ""} · {f.pilar}
+              </span>
+              <span className="meta">Tasa {pct(f.tasa)} · alcance {num(f.metricas?.alcance)} · {num(f.metricas?.guardados)} guardados</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -198,6 +252,8 @@ export function Resultados() {
               <Decision titulo="Paleta" cortes={r.cortes.paleta} clave="paleta" />
               {r.cortes.gancho.length > 0 && <Decision titulo="Tipo de gancho" cortes={r.cortes.gancho} clave="gancho" />}
           </div>
+
+          <BajoRendimiento datos={r.bajo_rendimiento} medidos={r.medidos} />
 
           <section className="seccion">
             <div className="seccion-cabeza"><h2>Todos los posts del periodo</h2></div>

@@ -98,6 +98,7 @@ export interface Resultados {
   posts: FilaResultado[];
   cortes: Record<"pilar" | "formato" | "voz" | "paleta" | "hora" | "gancho", Corte[]>;
   seguidores: { dia: string; seguidores: number }[];
+  bajo_rendimiento: { mediana_tasa: number | null; mediana_alcance: number | null; posts: (FilaResultado & { motivos: ("tasa" | "alcance")[]; vs_tasa: number | null; vs_alcance: number | null })[] } | [];
   anterior: { publicados: number; medidos: number; totales: Metricas; tasa_media: number | null };
 }
 

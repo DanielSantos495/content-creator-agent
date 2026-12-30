@@ -54,6 +54,45 @@ def tasa_objetivo(m):
     return (m.get("guardados", 0) + m.get("compartidos", 0)) / alcance
 
 
+UMBRAL_BAJO = 0.75  # por debajo del 75 % de la mediana del periodo cuenta como bajo rendimiento
+
+
+def _mediana(valores):
+    v = sorted(valores)
+    if not v:
+        return None
+    m = len(v) // 2
+    return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
+
+
+def bajo_rendimiento(medidos):
+    """Posts con tasa o alcance por debajo del 75 % de la mediana del periodo, peores primero.
+
+    Necesita al menos 5 posts medidos: con menos, la mediana no dice nada.
+    """
+    if len(medidos) < 5:
+        return []
+    med_tasa = _mediana([f["tasa"] for f in medidos if f["tasa"] is not None])
+    med_alcance = _mediana([f["metricas"].get("alcance", 0) for f in medidos])
+    salida = []
+    for f in medidos:
+        motivos = []
+        if f["tasa"] is not None and med_tasa and f["tasa"] < med_tasa * UMBRAL_BAJO:
+            motivos.append("tasa")
+        alcance = f["metricas"].get("alcance", 0)
+        if med_alcance and alcance < med_alcance * UMBRAL_BAJO:
+            motivos.append("alcance")
+        if motivos:
+            salida.append({
+                **f,
+                "motivos": motivos,
+                "vs_tasa": f["tasa"] / med_tasa - 1 if f["tasa"] is not None and med_tasa else None,
+                "vs_alcance": alcance / med_alcance - 1 if med_alcance else None,
+            })
+    salida.sort(key=lambda f: (f["vs_tasa"] or 0) + (f["vs_alcance"] or 0))
+    return {"mediana_tasa": med_tasa, "mediana_alcance": med_alcance, "posts": salida} if salida else []
+
+
 class Datos:
     def __init__(self, base, nicho_nombre, zona="America/Bogota"):
         self.db = base
@@ -228,6 +267,7 @@ class Datos:
         paleta = lambda f, c: (f["diseno"] or {}).get("paleta")  # noqa: E731
         tasas = [f["tasa"] for f in medidos if f["tasa"] is not None]
         return {
+            "bajo_rendimiento": bajo_rendimiento(medidos),
             "anterior": self._periodo_anterior(dias, metricas),
             "dias": dias,
             "publicados": len(filas),
