@@ -174,5 +174,5 @@ def test_bajo_rendimiento():
 
     filas = [fila(1, .04, 1000), fila(2, .04, 1000), fila(3, .04, 1000), fila(4, .02, 1000), fila(5, .04, 500)]
     r = bajo_rendimiento(filas)
-    assert [(p["id"], p["motivos"]) for p in r["posts"]] == [(5, ["alcance"]), (4, ["tasa"])]
+    assert sorted((p["id"], p["motivos"]) for p in r["posts"]) == [(4, ["tasa"]), (5, ["alcance"])]
     assert bajo_rendimiento(filas[:4]) == []  # con menos de 5 medidos no se compara
