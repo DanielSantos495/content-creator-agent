@@ -45,7 +45,7 @@ const tapa = (t: Tinta, cx: number, cy: number, w: number, h: number): Figura[] 
   t.papel ? [gen.ellipse(cx, cy, w * 0.97, h * 0.97, { fill: t.papel, fillStyle: "solid", stroke: "none", roughness: 0.3, seed: t.semilla })] : [];
 
 // Cabeza de frente: así se ven los dos ojos y queda la cara expresiva de un dibujo infantil.
-function cabezaPerro(t: Tinta, cx: number, cy: number, d: number, dormido = false, lengua = true): Figura[] {
+export function cabezaPerro(t: Tinta, cx: number, cy: number, d: number, dormido = false, lengua = true): Figura[] {
   return [
     ...tapa(t, cx, cy, d, d * 0.9),
     gen.ellipse(cx, cy, d, d * 0.9, cuerpo(t)),
@@ -63,7 +63,7 @@ function cabezaPerro(t: Tinta, cx: number, cy: number, d: number, dormido = fals
   ];
 }
 
-function cabezaGato(t: Tinta, cx: number, cy: number, d: number, dormido = false): Figura[] {
+export function cabezaGato(t: Tinta, cx: number, cy: number, d: number, dormido = false): Figura[] {
   const e = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) =>
     gen.path(`M${cx + x1 * d} ${cy + y1 * d} L${cx + x2 * d} ${cy + y2 * d} L${cx + x3 * d} ${cy + y3 * d}`, linea(t));
   return [
