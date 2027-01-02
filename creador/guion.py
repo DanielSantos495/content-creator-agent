@@ -83,8 +83,11 @@ def construir_sistema(nicho):
     )
 
 
-def pedido_desde_brief(brief, correcciones=(), guion_anterior=None):
-    """Arma el mensaje para el Creador a partir de un brief del Estratega y, si hay, la revisión fallida."""
+def pedido_desde_brief(brief, correcciones=(), guion_anterior=None, aprendizajes=()):
+    """Arma el mensaje para el Creador a partir de un brief del Estratega y, si hay, la revisión fallida.
+
+    aprendizajes son las conclusiones vigentes del Analista sobre qué funciona en la cuenta.
+    """
     partes = [
         f"Tema: {brief['tema']}",
         f"Formato: {brief['formato']}",
@@ -93,6 +96,11 @@ def pedido_desde_brief(brief, correcciones=(), guion_anterior=None):
         f"Ángulo: {brief.get('angulo', '')}",
         f"Voz: {brief.get('voz', 'base')}",
     ]
+    if brief.get("tipo_gancho"):
+        partes.insert(4, f"Tipo de gancho: {brief['tipo_gancho']}")
+    if aprendizajes:
+        partes.append("\nLo que ha funcionado en esta cuenta (aplícalo si encaja con el tema):\n"
+                      + "\n".join(f"- {a}" for a in aprendizajes))
     if correcciones:
         if guion_anterior is not None:
             partes.append(f"\n<guion_anterior>\n{guion_anterior.model_dump_json(indent=1)}\n</guion_anterior>")

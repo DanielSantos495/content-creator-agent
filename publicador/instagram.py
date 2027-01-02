@@ -14,6 +14,9 @@ MAX_CAPTION = 2200
 MAX_ALT_TEXT = 1000
 MAX_BYTES_IMAGEN = 8 * 1024 * 1024
 MAX_ITEMS_CARRUSEL = 10
+# Métricas de un post del feed (imagen o carrusel). Piden el permiso instagram_manage_insights.
+# Los hijos de un carrusel no tienen métricas: se piden al carrusel completo.
+METRICAS_POST = ("reach", "saved", "shares", "likes", "comments", "views", "total_interactions", "follows", "profile_visits")
 # Meta recomienda consultar el estado una vez por minuto, máximo 5 minutos.
 # Las imágenes suelen estar listas enseguida, por eso la primera espera es corta.
 ESPERAS_SEGUNDOS = (5, 60, 60, 60, 60, 60)
@@ -139,3 +142,17 @@ class Instagram:
 
     def permalink(self, media_id):
         return self._llamar("GET", media_id, fields="permalink")["permalink"]
+
+    def metricas(self, media_id):
+        """Métricas acumuladas del post. Una métrica que Instagram no devuelve queda fuera (no es 0)."""
+        datos = self._llamar("GET", f"{media_id}/insights", metric=",".join(METRICAS_POST)).get("data", [])
+        resultado = {}
+        for m in datos:
+            valores = m.get("values") or []
+            valor = valores[0].get("value") if valores else (m.get("total_value") or {}).get("value")
+            if isinstance(valor, (int, float)):
+                resultado[m["name"]] = valor
+        return resultado
+
+    def resumen_cuenta(self, user_id):
+        return self._llamar("GET", user_id, fields="followers_count,follows_count,media_count")

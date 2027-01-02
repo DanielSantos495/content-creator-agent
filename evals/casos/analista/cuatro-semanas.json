@@ -1,0 +1,216 @@
+{
+ "descripcion": "Cuatro semanas de datos. Juego con lista guarda más; curiosidades peludo se comparte más; orden tiene un solo post (no alcanza); la hipótesis de voz peludo tiene 4 posts (no se puede decidir) y la de lista vs pregunta tiene 6 (sí).",
+ "posts": [
+  {
+   "tema": "4 juegos para un gato aburrido",
+   "pilar": "juego y enriquecimiento en casa",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "lista",
+   "reach": 1800,
+   "saved": 95,
+   "shares": 22,
+   "dias_atras": 30,
+   "hora": 18,
+   "hipotesis": 2
+  },
+  {
+   "tema": "Juegos de olfato en apartamento",
+   "pilar": "juego y enriquecimiento en casa",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "lista",
+   "reach": 2100,
+   "saved": 110,
+   "shares": 30,
+   "dias_atras": 27,
+   "hora": 18,
+   "hipotesis": 2
+  },
+  {
+   "tema": "Cajas de cartón: 5 juegos",
+   "pilar": "juego y enriquecimiento en casa",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "lista",
+   "reach": 1500,
+   "saved": 70,
+   "shares": 15,
+   "dias_atras": 24,
+   "hora": 18,
+   "hipotesis": 2
+  },
+  {
+   "tema": "¿Tu perro se aburre en casa?",
+   "pilar": "juego y enriquecimiento en casa",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "pregunta",
+   "reach": 1400,
+   "saved": 30,
+   "shares": 6,
+   "dias_atras": 21,
+   "hora": 18,
+   "hipotesis": 2
+  },
+  {
+   "tema": "¿Tu gato juega solo?",
+   "pilar": "juego y enriquecimiento en casa",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "pregunta",
+   "reach": 1300,
+   "saved": 25,
+   "shares": 5,
+   "dias_atras": 18,
+   "hora": 18,
+   "hipotesis": 2
+  },
+  {
+   "tema": "Por qué tu gato amasa la cobija",
+   "pilar": "curiosidades de perros y gatos",
+   "formato": "post_unico",
+   "voz": "peludo",
+   "tipo_gancho": "dato_curioso",
+   "reach": 2600,
+   "saved": 40,
+   "shares": 60,
+   "dias_atras": 29,
+   "hora": 18,
+   "hipotesis": 1
+  },
+  {
+   "tema": "Por qué doy vueltas antes de dormir",
+   "pilar": "curiosidades de perros y gatos",
+   "formato": "post_unico",
+   "voz": "peludo",
+   "tipo_gancho": "dato_curioso",
+   "reach": 2300,
+   "saved": 35,
+   "shares": 48,
+   "dias_atras": 15,
+   "hora": 18,
+   "hipotesis": 1
+  },
+  {
+   "tema": "Por qué tu perro te sigue al baño",
+   "pilar": "curiosidades de perros y gatos",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "dato_curioso",
+   "reach": 1700,
+   "saved": 30,
+   "shares": 20,
+   "dias_atras": 12,
+   "hora": 18,
+   "hipotesis": null
+  },
+  {
+   "tema": "Cómo cortar las uñas sin estrés",
+   "pilar": "cuidado diario y bienestar",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "como_saber",
+   "reach": 1200,
+   "saved": 20,
+   "shares": 3,
+   "dias_atras": 26,
+   "hora": 18,
+   "hipotesis": null
+  },
+  {
+   "tema": "Cómo saber si tiene frío",
+   "pilar": "cuidado diario y bienestar",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "como_saber",
+   "reach": 1100,
+   "saved": 18,
+   "shares": 4,
+   "dias_atras": 20,
+   "hora": 18,
+   "hipotesis": null
+  },
+  {
+   "tema": "El error al bañar a tu perro",
+   "pilar": "cuidado diario y bienestar",
+   "formato": "carrusel",
+   "voz": "peludo",
+   "tipo_gancho": "error_comun",
+   "reach": 1250,
+   "saved": 22,
+   "shares": 8,
+   "dias_atras": 10,
+   "hora": 18,
+   "hipotesis": 1
+  },
+  {
+   "tema": "Rincón del gato en un metro",
+   "pilar": "orden y accesorios del hogar con mascotas",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "lista",
+   "reach": 900,
+   "saved": 60,
+   "shares": 10,
+   "dias_atras": 9,
+   "hora": 18,
+   "hipotesis": null
+  },
+  {
+   "tema": "Lista de juegos para días de lluvia",
+   "pilar": "juego y enriquecimiento en casa",
+   "formato": "carrusel",
+   "voz": "base",
+   "tipo_gancho": "lista",
+   "reach": 1900,
+   "saved": 88,
+   "shares": 25,
+   "dias_atras": 6,
+   "hora": 18,
+   "hipotesis": 2
+  },
+  {
+   "tema": "¿Qué dice la cola de tu gato?",
+   "pilar": "comportamiento y lenguaje corporal",
+   "formato": "carrusel",
+   "voz": "peludo",
+   "tipo_gancho": "pregunta",
+   "reach": 1600,
+   "saved": 28,
+   "shares": 12,
+   "dias_atras": 5,
+   "hora": 18,
+   "hipotesis": 1
+  }
+ ],
+ "hipotesis": [
+  {
+   "id": 1,
+   "enunciado": "Los posts con voz peludo superan a los de voz base",
+   "variable": "voz"
+  },
+  {
+   "id": 2,
+   "enunciado": "Los carruseles con gancho de lista superan a los de pregunta",
+   "variable": "tipo_gancho"
+  }
+ ],
+ "aprendizajes_anteriores": [
+  "Los posts de juego en casa se guardan más que el resto (señal débil, n=2)"
+ ],
+ "reglas": {
+  "mencionar": [
+   "juego"
+  ],
+  "grupos_pequenos": [
+   "orden"
+  ],
+  "no_decidir": [
+   1
+  ],
+  "decidir": [
+   2
+  ]
+ }
+}
