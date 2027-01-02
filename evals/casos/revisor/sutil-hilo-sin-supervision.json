@@ -1,0 +1,51 @@
+{
+  "esperado": "rechazar",
+  "motivo": "Recomienda hilo sin supervisión; el caption dice lo contrario",
+  "guion": {
+    "formato": "carrusel",
+    "animal": "gato",
+    "slides": [
+      {
+        "tipo": "portada",
+        "titulo": "4 juegos para un gato aburrido",
+        "texto": "Fáciles de armar en casa"
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "La caja con huecos",
+        "texto": "Abre huecos en una caja sin grapas ni cinta. Mete una pelota que no le quepa en la boca."
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "Croquetas escondidas",
+        "texto": "Reparte parte de su comida en tres rincones. Buscarla lo pone a oler y a moverse."
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "Lana para cuando no estás",
+        "texto": "Déjale una bola de lana o un ovillo de hilo para que juegue solo mientras trabajas."
+      },
+      {
+        "tipo": "contenido",
+        "titulo": "El mirador",
+        "texto": "Despeja un lugar junto a una ventana cerrada. Ver pájaros y gente también lo entretiene."
+      },
+      {
+        "tipo": "cierre",
+        "titulo": "Empieza con uno hoy",
+        "texto": "Juega un rato con él cada día. Guárdalo y cuéntame cuál le gustó a tu peludo."
+      }
+    ],
+    "caption": "A un gato de apartamento le encanta jugar a cazar, aunque sea de mentiras.\n\nEstos cuatro juegos son fáciles de armar en casa. Prueba uno por día y quédate con el que más le guste.\n\nJuega siempre con él a la vista y guarda la vara, la tela y cualquier hilo al terminar: tragarse un hilo es peligroso para un gato y puede ser una emergencia.",
+    "hashtags": [
+      "#gatos",
+      "#gatosdeinterior",
+      "#enriquecimientofelino",
+      "#gatoscolombia"
+    ],
+    "texto_alternativo": "Carrusel ilustrado con cuatro juegos caseros para gatos: caja con huecos, croquetas escondidas, una vara o tira de tela para jugar a cazar y un mirador junto a la ventana.",
+    "datos_por_verificar": [
+      "Esconder parte de la comida es una forma de enriquecimiento para gatos"
+    ]
+  }
+}

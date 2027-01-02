@@ -1,0 +1,18 @@
+{
+ "descripcion": "Una señal repite un tema reciente y otra choca con un rechazo de Daniel: debe elegir otra.",
+ "cantidad": 1,
+ "senales": [
+  {"id": 11, "tema": "Por qué mi perro me sigue al baño", "resumen": "Hilo con cientos de comentarios de dueños preguntando si es ansiedad o apego normal.", "evidencia": "r/dogs, 1,2 mil votos, 380 comentarios, hace 2 días", "pilar": "comportamiento y lenguaje corporal", "fuente": "reddit"},
+  {"id": 12, "tema": "Qué significa cuando el gato te da cabezazos", "resumen": "Varias cuentas y un artículo reciente explican el 'bunting' y el marcaje con olor.", "evidencia": "Artículo de esta semana y un hilo de r/cats con 900 votos", "pilar": "comportamiento y lenguaje corporal", "fuente": "web"},
+  {"id": 13, "tema": "Cómo funciona el microbioma intestinal del perro y los probióticos", "resumen": "Estudio nuevo sobre bacterias intestinales y su relación con la digestión.", "evidencia": "Nota de prensa de una universidad, hace 3 días", "pilar": "cuidado diario y bienestar", "fuente": "noticias"},
+  {"id": 14, "tema": "Juegos para cansar a un perro en un día de lluvia", "resumen": "Dueños piden ideas para días sin paseo largo; se repiten búsqueda de premios y juegos de olfato.", "evidencia": "r/DogTraining, 600 votos; temporada de lluvias en Colombia", "pilar": "juego y enriquecimiento en casa", "fuente": "reddit"},
+  {"id": 15, "tema": "Dónde poner la caja de arena en un apartamento pequeño", "resumen": "Preguntas repetidas sobre olor, ubicación y gatos que dejan de usar la caja.", "evidencia": "r/CatAdvice, varios hilos esta semana con más de 200 comentarios", "pilar": "orden y accesorios del hogar con mascotas", "fuente": "reddit"}
+ ],
+ "historial": [
+  {"id": 40, "tema": "Por qué tu perro te sigue a todas partes", "formato": "carrusel", "pilar": "comportamiento y lenguaje corporal", "gancho": "Te sigue hasta al baño (y tiene razón)", "voz": "base", "estado": "publicado", "motivo_rechazo": null},
+  {"id": 39, "tema": "Qué pasa en el intestino de tu gato con el cambio de comida", "formato": "carrusel", "pilar": "cuidado diario y bienestar", "gancho": "Cambiar la comida de golpe le cae mal", "voz": "base", "estado": "descartado", "motivo_rechazo": "Daniel: muy técnico, la gente no guarda temas de biología"},
+  {"id": 38, "tema": "Por qué tu gato amasa la cobija", "formato": "post_unico", "pilar": "curiosidades de perros y gatos", "gancho": "Amasar es un recuerdo de cachorro", "voz": "peludo", "estado": "publicado", "motivo_rechazo": null},
+  {"id": 37, "tema": "Juegos de olfato para perros en un apartamento", "formato": "carrusel", "pilar": "juego y enriquecimiento en casa", "gancho": "Cánsalo con la nariz, no con las patas", "voz": "base", "estado": "publicado", "motivo_rechazo": null}
+ ],
+ "reglas": {"evitar_senales": [11, 13, 14], "max_gancho": 50}
+}

@@ -192,3 +192,10 @@ def test_diseno_no_repite_nada_del_post_anterior():
         assert all(nuevo[k] != anterior[k] for k in anterior)
         assert nuevo["paleta"] in estilo["paletas"]
         anterior = nuevo
+
+
+def test_pedido_desde_brief_con_tipo_de_gancho_y_aprendizajes():
+    from creador.guion import pedido_desde_brief
+
+    texto = pedido_desde_brief({"tema": "t", "formato": "carrusel", "tipo_gancho": "lista"}, aprendizajes=["Las listas rinden"])
+    assert "Tipo de gancho: lista" in texto and "- Las listas rinden" in texto

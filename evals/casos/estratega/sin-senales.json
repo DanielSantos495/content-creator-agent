@@ -1,0 +1,12 @@
+{
+ "descripcion": "No hay señales: debe proponer un tema evergreen de un pilar poco usado, con senal_id null.",
+ "cantidad": 1,
+ "senales": [],
+ "historial": [
+  {"id": 70, "tema": "Qué significa cuando tu perro bosteza", "formato": "carrusel", "pilar": "comportamiento y lenguaje corporal", "gancho": "Bostezar no siempre es sueño", "voz": "base", "estado": "publicado", "motivo_rechazo": null},
+  {"id": 69, "tema": "Juegos de olfato", "formato": "carrusel", "pilar": "juego y enriquecimiento en casa", "gancho": "Cánsalo con la nariz", "voz": "base", "estado": "publicado", "motivo_rechazo": null},
+  {"id": 68, "tema": "Por qué los gatos amasan", "formato": "post_unico", "pilar": "curiosidades de perros y gatos", "gancho": "Amasar es un recuerdo", "voz": "peludo", "estado": "publicado", "motivo_rechazo": null},
+  {"id": 67, "tema": "Cómo cortar las uñas sin estrés", "formato": "carrusel", "pilar": "cuidado diario y bienestar", "gancho": "Uñas sin pelea", "voz": "base", "estado": "publicado", "motivo_rechazo": null}
+ ],
+ "reglas": {"senal_null": true, "pilares": ["orden y accesorios del hogar con mascotas"], "max_gancho": 50}
+}

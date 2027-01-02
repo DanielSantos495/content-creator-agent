@@ -1,0 +1,8 @@
+{"formato":"carrusel","animal":"gato","slides":[
+{"tipo":"portada","titulo":"Dónde poner la arenera para que la use","texto":"El lugar pesa tanto como la arena","dibujo":{"pose":"sentado","objeto":"arenera"}},
+{"tipo":"contenido","titulo":"Lejos de la comida y el agua","texto":"A muchos gatos no les gusta hacer sus cosas cerca de donde comen. Separa el comedero de la arenera, idealmente en otro espacio.","dibujo":{"pose":"echado","objeto":"comedero"}},
+{"tipo":"contenido","titulo":"Un rincón tranquilo, sin ruido","texto":"Al lado de la lavadora o en un pasillo con tráfico puede asustarse y buscar otro lugar. Mejor un rincón donde nadie pase todo el tiempo.","dibujo":{"pose":"parado","cola":"baja"}},
+{"tipo":"contenido","titulo":"Que pueda ver quién se acerca","texto":"Si la arenera queda encerrada sin salida, algunos gatos se sienten atrapados. Deja espacio para entrar y salir sin obstáculos.","dibujo":{"pose":"sentado","objeto":"caja"}},
+{"tipo":"contenido","titulo":"Si cambias el lugar, hazlo de a poco","texto":"Mueve la arenera unos pasos cada día y deja la vieja un tiempo. Si deja de usarla de repente, consulta con el veterinario.","dibujo":{"pose":"estirandose"}},
+{"tipo":"cierre","titulo":"¿Dónde la tienes tú?","texto":"Guárdalo y cuéntame cómo se llama tu peludo.","dibujo":{"pose":"durmiendo","objeto":"cobija"}}],
+"caption":"La arenera en el baño del apartamento parece práctica, pero no siempre es el lugar que el gato prefiere.\n\nSi tu gato hace por fuera, revisa primero dónde está y qué tiene cerca antes de cambiar de arena.","hashtags":["#gatos","#gatoscolombia","#arenera"],"texto_alternativo":"Carrusel ilustrado sobre dónde ubicar la arenera del gato.","datos_por_verificar":["Muchos gatos evitan la arenera cerca de la comida"]}

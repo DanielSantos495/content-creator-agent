@@ -9,7 +9,7 @@ from creador.guion import crear_guion, pedido_desde_brief
 from creador.modelos import Diseno, Guion
 from creador.render import renderizar
 
-from agente import estratega, investigador, revisor
+from agente import analista, estratega, investigador, revisor
 from agente.db import ahora, inicio_del_dia_local, iso
 from agente.llm import PresupuestoAgotado
 
@@ -58,7 +58,12 @@ def diario(db, claude, nicho, nombre, salida, cantidad=None, agentes=None):
     if faltan > 0:
         # Con pocas señales el Estratega puede proponer temas evergreen (lo dice su prompt).
         senales = db.senales_sin_usar(nombre)
-        for brief in a["planear"](claude, nicho, senales, db.historial(nombre), faltan):
+        contexto = {
+            "brazos": analista.elegir_brazos(db, nicho, nombre, faltan),
+            "aprendizajes": db.aprendizajes(nombre),
+            "hipotesis": db.hipotesis(nombre),
+        }
+        for brief in a["planear"](claude, nicho, senales, db.historial(nombre), faltan, contexto):
             db.crear_post(nombre, brief, brief.get("senal_id"))
 
     for post in db.posts(nombre, ["idea"]):
@@ -76,10 +81,11 @@ def diario(db, claude, nicho, nombre, salida, cantidad=None, agentes=None):
 
 def _producir(db, claude, nicho, post, salida, a, informe):
     brief = json.loads(post["brief"])
+    aprendizajes = db.aprendizajes(post["nicho"])
     correcciones, guion, revision = [], None, None
     for _ in range(MAX_REESCRITURAS + 1):
         claude.verificar_presupuesto()
-        guion = a["crear"](pedido_desde_brief(brief, correcciones, guion))
+        guion = a["crear"](pedido_desde_brief(brief, correcciones, guion, aprendizajes))
         if guion.formato != brief["formato"]:
             correcciones = [f"El formato debe ser {brief['formato']}."]
             continue
