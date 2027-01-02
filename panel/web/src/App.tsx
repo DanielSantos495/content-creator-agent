@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { api } from "./api";
-import { IconoAgente, IconoCalendario, IconoConexiones, IconoHoy, IconoNicho, IconoPanel, IconoResultados } from "./componentes/Iconos";
-import { useDatos, useRuta } from "./util";
+import { api, SESION_VENCIDA } from "./api";
+import { IconoAgente, IconoCalendario, IconoConexiones, IconoHoy, IconoNicho, IconoPanel, IconoResultados, IconoSalir } from "./componentes/Iconos";
+import { EnLaNube, useDatos, useRuta } from "./util";
 import { Agente } from "./vistas/Agente";
 import { Calendario } from "./vistas/Calendario";
 import { Conexiones } from "./vistas/Conexiones";
 import { Hoy } from "./vistas/Hoy";
+import { Ingreso } from "./vistas/Ingreso";
 import { Nicho } from "./vistas/Nicho";
 import { Post } from "./vistas/Post";
 import { Resultados } from "./vistas/Resultados";
@@ -30,7 +31,28 @@ const GRUPOS: { titulo: string | null; secciones: Seccion[] }[] = [
   },
 ];
 
+/** Pide la contraseña cuando el panel la exige (en la nube) y la sesión no está abierta o venció. */
 export function App() {
+  const [sesion, setSesion] = useState<"cargando" | "fuera" | "dentro">("cargando");
+  const [error, setError] = useState<string | null>(null);
+  const revisar = () =>
+    api.sesion()
+      .then((s) => { setError(null); setSesion(s.requiere && !s.autenticado ? "fuera" : "dentro"); })
+      .catch((e: Error) => setError(e.message));
+  useEffect(() => {
+    revisar();
+    const vencida = () => setSesion("fuera");
+    window.addEventListener(SESION_VENCIDA, vencida);
+    return () => window.removeEventListener(SESION_VENCIDA, vencida);
+  }, []);
+
+  if (error) return <main className="ingreso"><div className="aviso mal">No se pudo abrir el panel: {error}</div></main>;
+  if (sesion === "cargando") return null;
+  if (sesion === "fuera") return <Ingreso alEntrar={() => setSesion("dentro")} />;
+  return <Panel alSalir={async () => { await api.salir().catch(() => {}); setSesion("fuera"); }} />;
+}
+
+function Panel({ alSalir }: { alSalir: () => void }) {
   const [ruta] = useRuta();
   const { datos: r, recargar } = useDatos(api.resumen);
   const [plegado, setPlegado] = useState(() => localStorage.getItem("panel-plegado") === "1");
@@ -49,6 +71,7 @@ export function App() {
   else vista = <Hoy alCambiar={recargar} />;
 
   return (
+    <EnLaNube.Provider value={!!r?.nube}>
     <div className={`marco${plegado ? " plegado" : ""}`}>
       <nav className="lateral" aria-label="Secciones">
         <div className="lateral-cabeza">
@@ -91,6 +114,12 @@ export function App() {
               <input type="checkbox" role="switch" checked={!r.pausado} onChange={pausar} aria-label="Publicación activa" />
               <span className="riel" aria-hidden><span /></span>
             </label>
+            {r.nube && (
+              <button className="salir" onClick={alSalir} title="Cerrar sesión">
+                <span className="icono"><IconoSalir /></span>
+                <span className="nombre">Cerrar sesión</span>
+              </button>
+            )}
           </div>
         )}
       </nav>
@@ -112,5 +141,6 @@ export function App() {
         </div>
       </main>
     </div>
+    </EnLaNube.Provider>
   );
 }

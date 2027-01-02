@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { api, urlSlide, type PostDetalle } from "../api";
 import { Puntos5 } from "../componentes/Graficos";
 import { claseEstado, cuandoSale, PostPorAprobar } from "../componentes/Posts";
-import { aInputLocal, desdeInputLocal, nombreFormato, nombresEstado, num, pct, siguiente18, useDatos } from "../util";
+import { EnLaNube, aInputLocal, desdeInputLocal, nombreFormato, nombresEstado, num, pct, siguiente18, useDatos } from "../util";
 
 /** Cómo se verá en Instagram: carrusel deslizable y caption cortado en 125 caracteres como en la app. */
 export function MaquetaIG({ post, cuenta }: { post: PostDetalle; cuenta: string }) {
@@ -62,6 +62,7 @@ function Reprogramar({ post, alCambiar }: { post: PostDetalle; alCambiar: () => 
 export function Post({ id, cuenta, alCambiar }: { id: number; cuenta: string; alCambiar: () => void }) {
   const { datos: p, error, recargar } = useDatos(() => api.post(id), [id]);
   const programados = useDatos(() => api.posts(["aprobado"]));
+  const nube = useContext(EnLaNube);
   if (error) return <div className="aviso mal">{error}</div>;
   if (!p) return <div className="cargando">Cargando…</div>;
   const refrescar = () => { recargar(); programados.recargar(); alCambiar(); };
@@ -145,7 +146,7 @@ export function Post({ id, cuenta, alCambiar }: { id: number; cuenta: string; al
 
           {p.guion && (
             <section className="seccion">
-              <div className="seccion-cabeza"><h2>Texto de cada slide</h2><span className="meta">Para editar: {p.carpeta}/guion.json y luego «python -m agente rehacer {p.id}»</span></div>
+              <div className="seccion-cabeza"><h2>Texto de cada slide</h2>{!nube && <span className="meta">Para editar: {p.carpeta}/guion.json y luego «python -m agente rehacer {p.id}»</span>}</div>
               <ol style={{ paddingLeft: 20, margin: 0 }}>
                 {p.guion.slides.map((s, k) => <li key={k} style={{ marginBottom: 8 }}><b>{s.titulo}</b><br /><span className="meta">{s.texto}</span></li>)}
               </ol>

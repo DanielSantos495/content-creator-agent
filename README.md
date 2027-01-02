@@ -164,7 +164,19 @@ python -m panel --demo     # con datos simulados, para verlo antes de tener hist
 - **Nicho y prompts:** edita `nichos/peludos-es.yaml` (conserva sus comentarios) y muestra el prompt de sistema exacto que recibe cada agente.
 - **Conexiones:** token de Instagram, clave de Claude y R2 (se guardan en `.env`), prueba de conexión e interruptor de pausa.
 
-Solo escucha en 127.0.0.1: no lo expongas a internet, porque no tiene usuario ni contraseña. En `--demo` la base y el nicho son copias en `datos/`.
+En local escucha solo en 127.0.0.1 y no pide contraseña. En `--demo` la base y el nicho son copias en `datos/`.
+
+### En la nube (Railway)
+
+El `Dockerfile` arma el panel, el agente y el render de slides en un solo servicio:
+
+1. Servicio desde este repo, con un volumen montado en `/data` (base, nicho editado y slides).
+2. Variables del servicio: `PANEL_CLAVE` (contraseña del panel, mínimo 12 caracteres), `ANTHROPIC_API_KEY`, `IG_ACCESS_TOKEN`, las `R2_*` y, si quieres, `TELEGRAM_*`, `PRESUPUESTO_TOKENS_DIA` y `MAX_POSTS_DIA`. Nunca en el repo.
+3. Dominio público de Railway (HTTPS). Healthcheck: `/api/salud`.
+
+Sin `PANEL_CLAVE` el panel se niega a arrancar fuera de 127.0.0.1. La sesión es una cookie firmada (HttpOnly, Secure, SameSite=Strict) que dura 14 días; cambiar la contraseña cierra todas las sesiones. Tras 5 intentos fallidos desde una IP el ingreso se bloquea 15 minutos.
+
+**Agenda automática** (en Conexiones, arranca apagada): reemplaza al cron en la nube y corre, en hora de Colombia, `diario` a las 6:00, `alertas` a las 6:45 y 18:30, `medir` a las 7:00, `aprender` los lunes a las 8:00 y `publicar` a las 18:00. Publicar solo saca lo que aprobaste y respeta la pausa. Cada tarea se puede correr a mano y muestra su última salida. En la nube las claves no se editan desde el panel: se cambian en Railway > Variables.
 
 ## 9. Evals
 

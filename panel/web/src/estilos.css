@@ -396,3 +396,70 @@ input[type="checkbox"] { accent-color: var(--acento); }
   .acciones-fila { align-items: flex-start; flex-direction: row; }
   .conexion { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* Ingreso y sesión */
+
+.ingreso { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.ingreso-tarjeta { width: 100%; max-width: 360px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio-tarjeta); box-shadow: 0 8px 30px rgba(30,29,26,.08); padding: 28px 24px 24px; display: flex; flex-direction: column; }
+.ingreso-tarjeta .espacio-logo { width: 40px; height: 40px; font-size: 19px; border-radius: 10px; margin-bottom: 14px; }
+.ingreso-tarjeta h1 { font-size: 20px; margin: 0 0 4px; }
+.ingreso-tarjeta .meta { margin: 0 0 18px; }
+.ingreso-tarjeta .boton { height: 40px; font-size: 14.5px; }
+.salir { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: var(--radio); cursor: pointer; color: var(--tinta-2); font-weight: 500; white-space: nowrap; }
+.salir:hover { background: var(--lateral-hover); color: var(--tinta); }
+.salir .icono { display: grid; place-items: center; }
+.marco.plegado .salir { justify-content: center; padding: 8px 0; }
+.marco.plegado .salir .nombre { display: none; }
+
+/* Agenda automática */
+
+.tareas { list-style: none; margin: 0; padding: 0; }
+.tareas li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--linea); align-items: center; }
+.tareas li:last-child { border-bottom: 0; }
+.tareas .hora { font-weight: 650; font-size: 15px; line-height: 1.2; }
+.tareas .hora small { display: block; font-weight: 500; font-size: 12px; color: var(--tinta-2); }
+.tareas b { font-weight: 600; }
+.tareas details { margin-top: 4px; font-size: 12.5px; }
+.tareas summary { cursor: pointer; color: var(--tinta-2); width: max-content; }
+.tareas pre { background: #FBFAF8; border: 1px solid var(--linea); border-radius: var(--radio); padding: 8px 10px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto; margin: 6px 0 0; }
+@media (max-width: 760px) {
+  .tareas li { grid-template-columns: 60px minmax(0, 1fr); }
+  .tareas li > .boton { grid-column: 2; justify-self: start; }
+}
+.interruptor.en-linea { padding: 4px 8px; margin-left: auto; }
+.interruptor.en-linea .interruptor-texto b { font-size: 13px; }
+
+/* Celular: barra superior compacta con pestañas que se deslizan */
+@media (max-width: 760px) {
+  .lateral { position: sticky; top: 0; z-index: 10; padding: 8px 10px 6px; border-right: 0; border-bottom: 1px solid var(--linea); }
+  .lateral-cabeza { margin-bottom: 6px; padding-right: 40px; }
+  .lateral-cabeza .icono-boton { display: none; }
+  .grupo-nav + .grupo-nav { margin-top: 0; }
+  .grupo-titulo { display: none; }
+  .lateral { display: grid; grid-template-columns: max-content max-content; overflow-x: auto; scrollbar-width: none; column-gap: 2px; }
+  .lateral::-webkit-scrollbar { display: none; }
+  .lateral-cabeza { grid-column: 1 / -1; position: sticky; left: 0; }
+  .pestanas { flex-wrap: nowrap; }
+  .pestanas a { height: 34px; padding: 6px 10px; }
+  .lateral-pie { display: block; position: absolute; top: 10px; right: 8px; margin: 0; padding: 0; border: 0; }
+  .lateral-pie .interruptor, .lateral-pie .salir .nombre { display: none; }
+  .lateral-pie .salir { width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .conexion.pendiente { grid-template-columns: 1fr; gap: 2px; }
+  .ficha dl { grid-template-columns: 110px minmax(0, 1fr); }
+  .ficha dd { overflow-wrap: anywhere; }
+}
+.post-fila > * { min-width: 0; }
+@media (max-width: 760px) {
+  table.tabla { display: block; overflow-x: auto; }
+}
+@media (max-width: 760px) {
+  .mes .celda { min-height: 64px; padding: 4px; }
+  .mes a { grid-template-columns: 1fr; padding: 2px; }
+  .mes a span { display: none; }
+  .mes a img { width: 100%; height: auto; aspect-ratio: 4 / 5; }
+  .mes .cab { padding: 6px 4px; text-align: center; }
+}
+@media (max-width: 760px) {
+  .tabla td { white-space: nowrap; }
+  .tabla td a { white-space: normal; display: inline-block; min-width: 190px; }
+}

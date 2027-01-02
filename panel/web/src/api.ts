@@ -64,6 +64,7 @@ export interface PostDetalle extends PostResumen {
 export interface Resumen {
   nicho: string;
   demo: boolean;
+  nube: boolean;
   pausado: boolean;
   estados: Record<string, number>;
   por_aprobar: number;
@@ -147,9 +148,24 @@ export interface Conexiones {
   r2: { configurado: boolean; variables: Record<string, boolean>; url_publica: string | null };
   limites: { presupuesto_tokens_dia: number; max_posts_dia: number };
   pendientes: { red: string; nombre: string; nota: string }[];
+  nube: boolean;
 }
 
-export class ErrorApi extends Error {}
+export interface Corrida { inicio: string; fin: string; codigo: number; salida: string }
+
+export interface Agenda {
+  activa: boolean;
+  corriendo: string | null;
+  tareas: { id: string; comando: string; nombre: string; hora: string; dias: string; proxima: string }[];
+  ultimos: Record<string, Corrida | null>;
+}
+
+export class ErrorApi extends Error {
+  constructor(mensaje: string, public estado: number) { super(mensaje); }
+}
+
+// Si la sesión vence, App muestra otra vez el ingreso.
+export const SESION_VENCIDA = "panel:sesion-vencida";
 
 async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T> {
   const r = await fetch(ruta, {
@@ -157,13 +173,14 @@ async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json", ...(opciones?.headers || {}) },
   });
   if (!r.ok) {
+    if (r.status === 401 && ruta !== "/api/sesion") window.dispatchEvent(new Event(SESION_VENCIDA));
     let mensaje = `Error ${r.status}`;
     try {
       const cuerpo = await r.json();
       if (typeof cuerpo.detail === "string") mensaje = cuerpo.detail;
       else if (Array.isArray(cuerpo.detail)) mensaje = cuerpo.detail.map((d: { msg: string }) => d.msg).join(". ");
     } catch { /* respuesta sin JSON */ }
-    throw new ErrorApi(mensaje);
+    throw new ErrorApi(mensaje, r.status);
   }
   return r.json();
 }
@@ -171,6 +188,9 @@ async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T> {
 const enviar = (cuerpo: unknown, metodo = "POST") => ({ method: metodo, body: JSON.stringify(cuerpo) });
 
 export const api = {
+  sesion: () => pedir<{ requiere: boolean; autenticado: boolean }>("/api/sesion"),
+  entrar: (clave: string) => pedir<{ autenticado: boolean }>("/api/sesion", enviar({ clave })),
+  salir: () => pedir<{ autenticado: boolean }>("/api/sesion", { method: "DELETE" }),
   resumen: () => pedir<Resumen>("/api/resumen"),
   posts: (estados?: Estado[]) => pedir<PostResumen[]>(`/api/posts${estados ? `?estados=${estados.join(",")}` : ""}`),
   post: (id: number) => pedir<PostDetalle>(`/api/posts/${id}`),
@@ -189,6 +209,9 @@ export const api = {
   guardarClaves: (valores: Record<string, string>) => pedir<Conexiones>("/api/conexiones/claves", enviar({ valores })),
   probarInstagram: () => pedir<{ id: string; usuario: string }>("/api/conexiones/instagram/probar", { method: "POST" }),
   probarR2: () => pedir<{ url: string }>("/api/conexiones/r2/probar", { method: "POST" }),
+  agenda: () => pedir<Agenda>("/api/agenda"),
+  activarAgenda: (activa: boolean) => pedir<Agenda>("/api/agenda", enviar({ activa })),
+  correrTarea: (comando: string) => pedir<Agenda>(`/api/agenda/${comando}/correr`, { method: "POST" }),
 };
 
 export const urlSlide = (id: number, n: number, version = "") => `/api/posts/${id}/slides/${n}${version ? `?v=${version}` : ""}`;

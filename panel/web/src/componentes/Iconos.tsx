@@ -27,6 +27,9 @@ export const IconoConexiones = () => (
 export const IconoPanel = () => (
   <Svg><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M9.5 4.5v15" /></Svg>
 );
+export const IconoSalir = () => (
+  <Svg><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16l-4-4 4-4M6 12h10" /></Svg>
+);
 export const IconoChevron = () => (
   <Svg tam={14}><path d="m8 10 4 4 4-4" /></Svg>
 );

@@ -1,15 +1,16 @@
 """API del panel: lee la base del agente y el niche pack, y expone las acciones de la cola de aprobación.
 
-Corre solo en el computador del dueño (127.0.0.1). No publica nada: aprobar deja el post listo para
-«python -m agente publicar», igual que la línea de comandos.
+En local escucha en 127.0.0.1. En la nube (Railway) exige PANEL_CLAVE y corre la agenda diaria.
+Aprobar no publica: deja el post listo para «python -m agente publicar», igual que la línea de comandos.
 """
 
 import os
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -18,6 +19,8 @@ import sqlite3
 
 from agente.db import ESQUEMA, Base, iso
 from panel import conexiones, nicho as nicho_mod
+from panel.agenda import COMANDOS, Agenda
+from panel.seguridad import COOKIE, Acceso, instalar, ip_cliente
 from panel.datos import Datos
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -40,6 +43,9 @@ class Config:
     nicho: Path
     env: Path
     zona: str = "America/Bogota"
+    salida: Path = RAIZ / "salida"
+    clave: str | None = None  # PANEL_CLAVE: sin ella no hay login (solo para 127.0.0.1)
+    nube: bool = False  # en la nube las claves viven en las variables de Railway, no en un .env
 
     @property
     def nombre(self):
@@ -66,8 +72,20 @@ class Claves(BaseModel):
     valores: dict[str, str]
 
 
+class Sesion(BaseModel):
+    clave: str = Field(max_length=200)
+
+
+class Activa(BaseModel):
+    activa: bool
+
+
 def crear_app(config: Config):
-    app = FastAPI(title="Panel del agente", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Panel del agente", docs_url=None, redoc_url=None, openapi_url=None)
+    acceso = Acceso(config.clave, https=config.nube)
+    instalar(app, acceso)
+    agenda = Agenda(config.db, config.nicho, config.salida, config.zona)
+    app.state.agenda = agenda
 
     def base():
         b = BasePanel(config.db)
@@ -86,6 +104,36 @@ def crear_app(config: Config):
     def _nicho_invalido(_, e):
         return JSONResponse({"detail": str(e)}, status_code=422)
 
+    # Sesión
+
+    @app.get("/api/salud")
+    def salud():
+        return {"ok": True}
+
+    @app.get("/api/sesion")
+    def ver_sesion(request: Request):
+        return {"requiere": acceso.activo, "autenticado": acceso.valida(request.cookies.get(COOKIE))}
+
+    @app.post("/api/sesion")
+    def entrar(cuerpo: Sesion, request: Request):
+        if not acceso.activo:
+            return {"autenticado": True}
+        ip = ip_cliente(request)
+        if acceso.bloqueado(ip):
+            raise HTTPException(429, "Demasiados intentos. Espera 15 minutos.")
+        if not acceso.comprobar(ip, cuerpo.clave):
+            time.sleep(0.5)
+            raise HTTPException(401, "Contraseña incorrecta.")
+        r = JSONResponse({"autenticado": True})
+        acceso.poner_cookie(r)
+        return r
+
+    @app.delete("/api/sesion")
+    def salir():
+        r = JSONResponse({"autenticado": False})
+        acceso.quitar_cookie(r)
+        return r
+
     # Lectura
 
     @app.get("/api/resumen")
@@ -95,6 +143,7 @@ def crear_app(config: Config):
             **d.resumen(lim["presupuesto_tokens_dia"], lim["max_posts_dia"]),
             "nicho": config.nombre,
             "demo": os.environ.get("PANEL_DEMO") == "1",
+            "nube": config.nube,
             "alertas": alertas(b, config.nombre, lim["presupuesto_tokens_dia"]),
         }
 
@@ -192,15 +241,17 @@ def crear_app(config: Config):
 
     @app.get("/api/conexiones")
     def ver_conexiones():
-        return conexiones.estado()
+        return {**conexiones.estado(), "nube": config.nube}
 
     @app.post("/api/conexiones/claves")
     def guardar_claves(cuerpo: Claves):
+        if config.nube:
+            raise HTTPException(403, "En la nube las claves se cambian en Railway > Variables.")
         try:
             conexiones.escribir_env(config.env, {k: v for k, v in cuerpo.valores.items() if v.strip()})
         except ValueError as e:
             raise HTTPException(422, str(e)) from None
-        return conexiones.estado()
+        return {**conexiones.estado(), "nube": config.nube}
 
     @app.post("/api/conexiones/instagram/probar")
     def probar_instagram():
@@ -215,6 +266,25 @@ def crear_app(config: Config):
             return conexiones.probar_r2(RAIZ)
         except Exception as e:
             raise HTTPException(502, str(e)) from None
+
+    # Agenda diaria
+
+    @app.get("/api/agenda")
+    def ver_agenda():
+        return agenda.estado()
+
+    @app.post("/api/agenda")
+    def activar_agenda(cuerpo: Activa):
+        agenda.activar(cuerpo.activa)
+        return agenda.estado()
+
+    @app.post("/api/agenda/{comando}/correr", status_code=202)
+    def correr_tarea(comando: str):
+        if comando not in COMANDOS:
+            raise HTTPException(404, "Esa tarea no existe.")
+        if not agenda.correr_en_fondo(comando):
+            raise HTTPException(409, f"Ya está corriendo «{agenda.corriendo}». Espera a que termine.")
+        return agenda.estado()
 
     # Interfaz web (compilada con «npm run build» en panel/web)
 
@@ -249,4 +319,7 @@ def config_desde_entorno():
         nicho=Path(os.environ.get("PANEL_NICHO", RAIZ / "nichos" / "peludos-es.yaml")),
         env=Path(os.environ.get("PANEL_ENV", RAIZ / ".env")),
         zona=os.environ.get("PANEL_ZONA", "America/Bogota"),
+        salida=Path(os.environ.get("PANEL_SALIDA", RAIZ / "salida")),
+        clave=os.environ.get("PANEL_CLAVE") or None,
+        nube=os.environ.get("PANEL_NUBE") == "1",
     )

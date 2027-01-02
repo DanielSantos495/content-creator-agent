@@ -106,8 +106,8 @@ export function Hoy({ alCambiar }: { alCambiar: () => void }) {
           </div>
           {cola.datos && cola.datos.length === 0 && (
             <p className="vacio-grande">
-              La cola está vacía. El agente prepara los posts del día con <code>python -m agente diario</code> (a las 6:00 si
-              tienes el cron).
+              La cola está vacía. El agente prepara los posts del día a las 6:00 si la agenda automática está encendida
+              (en <a href="#/conexiones">Conexiones</a>), o cuando corres <code>python -m agente diario</code>.
             </p>
           )}
           <div className="lista-posts">

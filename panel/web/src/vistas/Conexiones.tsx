@@ -1,6 +1,66 @@
-import { useState, type ReactNode } from "react";
-import { api } from "../api";
-import { compacto, useDatos } from "../util";
+import { useEffect, useState, type ReactNode } from "react";
+import { api, type Agenda as TAgenda } from "../api";
+import { compacto, fechaCorta, hora, useDatos } from "../util";
+
+function Agenda() {
+  const { datos: a, error, recargar } = useDatos(api.agenda);
+  const [fallo, setFallo] = useState<string | null>(null);
+  const [local, setLocal] = useState<TAgenda | null>(null);
+  const ag = local ?? a;
+  // Mientras una tarea corre, se consulta cada 3 s para mostrar el resultado al terminar.
+  useEffect(() => {
+    if (!ag?.corriendo) return;
+    const t = setTimeout(() => { setLocal(null); recargar(); }, 3000);
+    return () => clearTimeout(t);
+  }, [ag, recargar]);
+  if (error) return <div className="aviso mal">{error}</div>;
+  if (!ag) return <div className="cargando">Cargando…</div>;
+  const accion = async (f: () => Promise<TAgenda>) => {
+    setFallo(null);
+    try { setLocal(await f()); } catch (e) { setFallo((e as Error).message); }
+  };
+
+  return (
+    <section className="seccion">
+      <div className="seccion-cabeza">
+        <h2>Agenda automática</h2>
+        <label className="interruptor en-linea" title="Corre las tareas del agente a estas horas (hora de Colombia)">
+          <span className="interruptor-texto"><b>{ag.activa ? "Encendida" : "Apagada"}</b></span>
+          <input type="checkbox" role="switch" checked={ag.activa} onChange={() => accion(() => api.activarAgenda(!ag.activa))} aria-label="Agenda automática" />
+          <span className="riel" aria-hidden><span /></span>
+        </label>
+      </div>
+      <p className="meta" style={{ marginTop: 0 }}>
+        Hace solo lo que antes pedía el cron. Publicar saca únicamente lo que tú aprobaste y respeta la pausa.
+        Preparar los posts usa la clave de Claude (gasta tokens, con el tope diario de abajo).
+      </p>
+      {fallo && <div className="aviso mal">{fallo}</div>}
+      <ul className="tareas">
+        {ag.tareas.map((t) => {
+          const u = ag.ultimos[t.comando];
+          const corre = ag.corriendo === t.comando;
+          return (
+            <li key={t.id}>
+              <span className="hora">{t.hora}<small>{t.dias}</small></span>
+              <div>
+                <b>{t.nombre}</b>{" "}
+                {corre ? <span className="estado info">Corriendo…</span>
+                  : u ? <span className={`estado ${u.codigo === 0 ? "bien" : "mal"}`}>{u.codigo === 0 ? "Bien" : "Falló"} · {fechaCorta(u.fin)} {hora(u.fin)}</span>
+                  : <span className="estado neutro">Nunca ha corrido</span>}
+                {u?.salida && !corre && (
+                  <details><summary>Ver lo que dijo</summary><pre>{u.salida}</pre></details>
+                )}
+              </div>
+              <button className="boton" disabled={!!ag.corriendo} onClick={() => accion(() => api.correrTarea(t.comando))}>
+                Correr ahora
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 function CambiarClave({ variable, etiqueta, alGuardar }: { variable: string; etiqueta: string; alGuardar: () => void }) {
   const [abierto, setAbierto] = useState(false);
@@ -85,13 +145,16 @@ export function Conexiones({ pausado, alCambiar }: { pausado: boolean; alCambiar
   const { datos: c, error, recargar } = useDatos(api.conexiones);
   if (error) return <div className="aviso mal">{error}</div>;
   if (!c) return <div className="cargando">Cargando…</div>;
+  const editable = !c.nube;
   const Estado = ({ ok }: { ok: boolean }) => <span className={`estado ${ok ? "bien" : "alerta"}`}>{ok ? "Configurado" : "Falta configurar"}</span>;
 
   return (
     <>
       <h1>Conexiones</h1>
       <p className="bajada">
-        Las claves se guardan en el <code>.env</code> de este computador y nunca salen de él. El panel solo muestra los últimos cuatro caracteres.
+        {c.nube
+          ? <>Las claves viven en las variables del servicio en Railway, nunca en el repositorio. Para cambiarlas: Railway, servicio del panel, <b>Variables</b>. El panel solo muestra los últimos cuatro caracteres.</>
+          : <>Las claves se guardan en el <code>.env</code> de este computador y nunca salen de él. El panel solo muestra los últimos cuatro caracteres.</>}
       </p>
 
       <section className="seccion">
@@ -107,6 +170,8 @@ export function Conexiones({ pausado, alCambiar }: { pausado: boolean; alCambiar
         </div>
       </section>
 
+      <Agenda />
+
       <section className="seccion">
         <div className="seccion-cabeza"><h2>Redes sociales</h2></div>
         <div className="conexion">
@@ -116,7 +181,7 @@ export function Conexiones({ pausado, alCambiar }: { pausado: boolean; alCambiar
               Cuenta profesional por la API oficial de Meta (permisos <code>instagram_basic</code> e <code>instagram_content_publish</code>).
               {c.instagram.token && <> Token actual: <code>{c.instagram.token}</code>.</>} Los pasos para generar el token están en la sección 1 del README.
             </p>
-            <CambiarClave variable="IG_ACCESS_TOKEN" etiqueta={c.instagram.configurado ? "Cambiar token" : "Pegar token"} alGuardar={recargar} />
+            {editable && <CambiarClave variable="IG_ACCESS_TOKEN" etiqueta={c.instagram.configurado ? "Cambiar token" : "Pegar token"} alGuardar={recargar} />}
           </div>
           {c.instagram.configurado && <Prueba probar={api.probarInstagram} exito={(r: { usuario: string; id: string }) => <>Conectado como <b>@{r.usuario}</b></>} />}
         </div>
@@ -137,7 +202,7 @@ export function Conexiones({ pausado, alCambiar }: { pausado: boolean; alCambiar
               Clave de la consola de Claude para Investigador, Estratega, Creador y Revisor. Es un cobro aparte de la suscripción de claude.ai.
               {c.claude.clave && <> Clave actual: <code>{c.claude.clave}</code>.</>}
             </p>
-            <CambiarClave variable="ANTHROPIC_API_KEY" etiqueta={c.claude.configurado ? "Cambiar clave" : "Pegar clave"} alGuardar={recargar} />
+            {editable && <CambiarClave variable="ANTHROPIC_API_KEY" etiqueta={c.claude.configurado ? "Cambiar clave" : "Pegar clave"} alGuardar={recargar} />}
           </div>
           <span />
         </div>
@@ -150,14 +215,14 @@ export function Conexiones({ pausado, alCambiar }: { pausado: boolean; alCambiar
                 <span key={k} className={`estado ${ok ? "bien" : "alerta"}`}><code>{k}</code></span>
               ))}
             </div>
-            <FormR2 faltan={Object.entries(c.r2.variables).filter(([, ok]) => !ok).map(([k]) => k)} alGuardar={recargar} />
+            {editable && <FormR2 faltan={Object.entries(c.r2.variables).filter(([, ok]) => !ok).map(([k]) => k)} alGuardar={recargar} />}
           </div>
           {c.r2.configurado && <Prueba probar={api.probarR2} exito={(r: { url: string }) => <>Imagen de prueba pública en <a href={r.url} target="_blank" rel="noreferrer">R2</a></>} />}
         </div>
       </section>
 
       <section className="seccion">
-        <div className="seccion-cabeza"><h2>Límites de seguridad</h2><span className="meta">Se cambian en el .env</span></div>
+        <div className="seccion-cabeza"><h2>Límites de seguridad</h2><span className="meta">{c.nube ? "Se cambian en Railway > Variables" : "Se cambian en el .env"}</span></div>
         <div className="ficha">
           <dl>
             <dt>Tokens por día</dt><dd>{compacto(c.limites.presupuesto_tokens_dia)} <span className="meta">(PRESUPUESTO_TOKENS_DIA)</span></dd>

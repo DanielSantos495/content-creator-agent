@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
+
+/** true cuando el panel corre en la nube: no hay archivos ni terminal a mano. */
+export const EnLaNube = createContext(false);
 
 // La cuenta y el dueño están en Colombia (UTC-5 todo el año, sin horario de verano).
 export const ZONA = "America/Bogota";

@@ -93,7 +93,7 @@ export function Calendario() {
   return (
     <>
       <h1>Calendario</h1>
-      <p className="bajada">Lo programado y lo publicado. Los programados salen cuando corre <code>python -m agente publicar</code> después de su hora.</p>
+      <p className="bajada">Lo programado y lo publicado. Los programados salen en la publicación de las 18:00 (la agenda automática o <code>python -m agente publicar</code>) después de su hora.</p>
       <section className="seccion">
         <div className="seccion-cabeza">
           {vista === "mes" ? (
