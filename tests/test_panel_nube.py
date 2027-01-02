@@ -60,6 +60,8 @@ def test_bloquea_tras_varios_fallos(nube):
     for _ in range(5):
         assert cliente.post("/api/sesion", json={"clave": "mala"}).status_code == 401
     assert entrar(cliente).status_code == 429
+    # Otra IP (según el borde de Railway) sí puede entrar
+    assert cliente.post("/api/sesion", json={"clave": CLAVE}, headers={"X-Real-IP": "10.0.0.9"}).status_code == 200
 
 
 def test_rechaza_otro_origen(nube):

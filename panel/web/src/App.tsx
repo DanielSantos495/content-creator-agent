@@ -58,7 +58,7 @@ function Panel({ alSalir }: { alSalir: () => void }) {
   const [plegado, setPlegado] = useState(() => localStorage.getItem("panel-plegado") === "1");
   useEffect(() => localStorage.setItem("panel-plegado", plegado ? "1" : "0"), [plegado]);
   const seccion = ruta[0] === "post" ? "" : ruta[0];
-  const cuenta = r?.nicho.replace(/-es$/, "") ?? "cuenta";
+  const cuenta = r?.nicho.replace(/-es$/, "") ?? "";
   const pausar = async () => { if (r) { await api.pausa(!r.pausado); recargar(); } };
 
   let vista;

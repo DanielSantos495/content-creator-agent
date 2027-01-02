@@ -81,11 +81,8 @@ class Acceso:
 
 
 def ip_cliente(request: Request):
-    # Railway pone la IP real del visitante en X-Forwarded-For; en local no hay proxy.
-    reenviada = request.headers.get("x-forwarded-for")
-    if reenviada:
-        return reenviada.split(",")[0].strip()
-    return request.client.host if request.client else "?"
+    # El borde de Railway pone la IP real en X-Real-IP (X-Forwarded-For lo puede inventar el visitante).
+    return request.headers.get("x-real-ip") or (request.client.host if request.client else "?")
 
 
 def mismo_origen(request: Request):
